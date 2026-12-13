@@ -89,6 +89,8 @@ in
                       install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
                       installation_mode = "force_installed";
                     };
+                    # To add manually, since we cannot configure vimium through nix
+                    # map ; passNextKey
                   }
                 else if cfg.vim == "vimium-c" then
                   {
