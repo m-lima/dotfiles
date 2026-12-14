@@ -46,7 +46,6 @@ in
     age.secrets = {
       ${util.secret.mkPath path "password"} = {
         rekeyFile = ./_secrets/${host}/password.age;
-        mode = "600";
         owner = user.userName;
         group = config.users.users.${user.userName}.group;
       };

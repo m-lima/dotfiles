@@ -85,7 +85,6 @@ in
         rekeyFile = cfg.totp;
         owner = user.userName;
         group = userGroup;
-        mode = "400";
         path = "${user.homeDirectory}/.google_authenticator";
         symlink = false;
       };

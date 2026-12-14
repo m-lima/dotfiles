@@ -129,13 +129,12 @@ in
         ${util.secret.mkPath path secret} = lib.mkIf home.enable {
           rekeyFile = ./_secrets/${secret}.age;
           path = "${user.homeDirectory}/.ssh/id_ed25519";
-          mode = "600";
           owner = user.userName;
           symlink = false;
         };
         ${util.secret.mkPath path "hosts"} = lib.mkIf home.enable {
           rekeyFile = ./_secrets/hosts.age;
-          mode = "644";
+          mode = "444";
           owner = user.userName;
         };
       }
@@ -144,7 +143,6 @@ in
         value = {
           rekeyFile = name.private;
           path = "${user.homeDirectory}/.ssh/${cleanName ".age" name.private}";
-          mode = "600";
           owner = user.userName;
           symlink = false;
         };
