@@ -24,7 +24,10 @@
           luks = true;
           swap = "8G";
         };
-        dropbear.enable = true;
+        dropbear = {
+          enable = true;
+          hostKey = ./_secrets/core/dropbear/hostKey.age;
+        };
         system = {
           timeZone = "Europe/Amsterdam";
           stateVersion = "26.05";

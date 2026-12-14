@@ -24,6 +24,7 @@
         };
         dropbear = {
           enable = true;
+          hostKey = ./_secrets/core/dropbear/hostKey.age;
           port = util.secret.rage.orElse config ./_secrets/core/dropbear/port.rage 22;
         };
         impermanence = {

@@ -35,36 +35,47 @@ in
     authorizeWheel = lib.mkEnableOption "add wheel users as authorized keys" // {
       default = true;
     };
-  };
-
-  config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        assertion = config.celo.modules.core.disko.enable && config.celo.modules.core.disko.luks;
-        message = "Disko LUKS encryption is disabled";
-      }
-    ];
-
-    boot.initrd.network = {
-      enable = true;
-      ssh = {
-        enable = true;
-        port = cfg.port;
-        authorizedKeys = map (key: ''command="systemctl default" ${key}'') (
-          cfg.authorizedKeys
-          ++ (lib.optionals cfg.authorizeWheel (
-            lib.concatLists (
-              lib.mapAttrsToList (
-                name: user: if lib.elem "wheel" user.extraGroups then user.openssh.authorizedKeys.keys else [ ]
-              ) config.users.users
-            )
-          ))
-        );
-        hostKeys = [
-          "/etc/ssh/ssh_host_ed25519_key"
-          "/etc/ssh/ssh_host_rsa_key"
-        ];
-      };
+    hostKey = lib.mkOption {
+      description = "Path to age encrypted file with the hostKey";
+      type = lib.types.path;
     };
   };
+
+  config =
+    let
+      secretName = util.secret.mkPath path "hostKey";
+    in
+    lib.mkIf cfg.enable {
+      assertions = [
+        {
+          assertion = config.celo.modules.core.disko.enable && config.celo.modules.core.disko.luks;
+          message = "Disko LUKS encryption is disabled";
+        }
+      ];
+
+      age.secrets = {
+        ${secretName} = {
+          rekeyFile = cfg.hostKey;
+        };
+      };
+
+      boot.initrd.network = {
+        enable = true;
+        ssh = {
+          enable = true;
+          port = cfg.port;
+          authorizedKeys = map (key: ''command="systemctl default" ${key}'') (
+            cfg.authorizedKeys
+            ++ (lib.optionals cfg.authorizeWheel (
+              lib.concatLists (
+                lib.mapAttrsToList (
+                  name: user: if lib.elem "wheel" user.extraGroups then user.openssh.authorizedKeys.keys else [ ]
+                ) config.users.users
+              )
+            ))
+          );
+          hostKeys = [ config.age.secrets.${secretName}.path ];
+        };
+      };
+    };
 }
