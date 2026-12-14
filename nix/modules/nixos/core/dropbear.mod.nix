@@ -56,6 +56,8 @@ in
       age.secrets = {
         ${secretName} = {
           rekeyFile = cfg.hostKey;
+          path = "/etc/ssh/ssh_host_boot_ed25519_key";
+          symlink = false;
         };
       };
 

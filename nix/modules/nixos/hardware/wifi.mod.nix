@@ -30,7 +30,9 @@ in
       age.secrets = {
         ${secretName} = {
           rekeyFile = cfg.secretsFile;
+          path = "/etc/wpa_supplicant/secrets.env";
           owner = "wpa_supplicant";
+          symlink = false;
         };
       };
 
