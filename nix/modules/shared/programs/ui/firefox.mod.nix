@@ -7,6 +7,7 @@ path:
 }:
 let
   cfg = util.getOptions path config;
+  xdg = util.xdg config;
 in
 {
   options = util.mkOptions path {
@@ -89,8 +90,6 @@ in
                       install_url = "https://addons.mozilla.org/firefox/downloads/latest/vimium-ff/latest.xpi";
                       installation_mode = "force_installed";
                     };
-                    # To add manually, since we cannot configure vimium through nix
-                    # map ; passNextKey
                   }
                 else if cfg.vim == "vimium-c" then
                   {
@@ -138,6 +137,13 @@ in
               };
             };
           };
+        };
+      };
+
+      home.file = lib.mkIf (cfg.vim == "vimium") {
+        "${xdg.rel "configHome"}/vimium/vimium-options.json".text = builtins.toJSON {
+          settingsVersion = "2.4.2";
+          keyMappings = "map ; passNextKey";
         };
       };
     };
