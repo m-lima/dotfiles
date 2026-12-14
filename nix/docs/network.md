@@ -16,3 +16,13 @@ The gateway is responsible for serving a stream that either redirects to the loc
 ## Proxy protocol
 
 Because nginx uses the Host header for routing, it needs to decrypt and terminate the TLS connection in the frontend. For that, it needs a lightweight protocol to inject the original request information. This is the proxy protocol.
+
+# WiFi
+
+The wifi configuration uses `wpa_supplicant` to connect. It's configuration can be generated with:
+
+```
+$ wpa_passphrase "<SSID>" "<passphrase>"
+```
+
+This file can then be fed to the `wifi.mod.nix` module for configuring the WiFi

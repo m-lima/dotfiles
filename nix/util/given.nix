@@ -1,5 +1,12 @@
 { lib }:
 let
+  impermanenceActive =
+    config:
+    let
+      core = config.celo.modules.core;
+    in
+    builtins.hasAttr "impermanence" core && core.impermanence.enable;
+
   impermanence =
     config:
     {
@@ -9,7 +16,7 @@ let
     let
       core = config.celo.modules.core;
     in
-    lib.mkIf (builtins.hasAttr "impermanence" core && core.impermanence.enable) {
+    lib.mkIf (impermanenceActive config) {
       ${config.celo.modules.core.disko.mounts.persist.mountpoint} = global // {
         users.${core.user.userName} = lib.mkIf core.user.enable home;
       };
@@ -17,10 +24,7 @@ let
 
   userImpermanence =
     config: user: home:
-    let
-      core = config.celo.modules.core;
-    in
-    lib.mkIf (builtins.hasAttr "impermanence" core && core.impermanence.enable) {
+    lib.mkIf (impermanenceActive config) {
       ${config.celo.modules.core.disko.mounts.persist.mountpoint} = {
         users.${user} = home;
       };
@@ -67,6 +71,7 @@ let
 in
 {
   inherit
+    impermanenceActive
     impermanence
     userImpermanence
     enforcedHome

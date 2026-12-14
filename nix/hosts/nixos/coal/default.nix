@@ -1,5 +1,4 @@
 {
-  pkgs,
   config,
   util,
   ...
@@ -41,13 +40,21 @@
           ip = "10.0.0.11";
           gateway = "10.0.0.1";
           nameservers = [ "10.0.0.10" ];
-          initrdModules = [
-            "ccm"
-            "ctr"
-            "rtw89_8852be"
-          ];
+          boot = {
+            enable = true;
+            initrdModules = [
+              "ccm"
+              "ctr"
+              "rtw89_8852be"
+            ];
+            wifi = true;
+          };
         };
-        wifi.enable = true;
+        wifi = {
+          enable = true;
+          networks = util.secret.rage.mkIf config ./_secrets/hardware/wifi/networks.rage;
+          secretsFile = ./_secrets/hardware/wifi/config.age;
+        };
       };
       servers = {
         nginx = {
@@ -141,31 +148,6 @@
       };
     };
   };
-
-  boot.initrd =
-    let
-      interface = config.celo.modules.hardware.staticip.interface;
-      wpaConf = pkgs.runCommand "wpa_initrd.conf" { } ''
-        sed '/ctrl_interface_group=/d' ${config.environment.etc."wpa_supplicant/nixos.conf".source} > $out
-      '';
-    in
-    {
-      secrets = {
-        "/etc/wpa_supplicant/wpa_supplicant-${interface}.conf" = "${wpaConf}";
-        "/persist/secrets/wifi.env" = "/persist/secrets/wifi.env";
-      };
-
-      systemd = {
-        packages = [ pkgs.wpa_supplicant ];
-        initrdBin = [ pkgs.wpa_supplicant ];
-        targets.initrd.wants = [ "wpa_supplicant@${interface}.service" ];
-
-        services."wpa_supplicant@" = {
-          unitConfig.DefaultDependencies = false;
-          serviceConfig.RuntimeDirectory = "wpa_supplicant/control";
-        };
-      };
-    };
 
   networking.firewall.allowedTCPPorts = util.secret.rage.mkIf config ./_secrets/core/networking/firewall.rage;
 }

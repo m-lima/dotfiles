@@ -45,7 +45,10 @@
           gateway = "10.0.0.1";
           nameservers = [ "127.0.0.1" ];
           wakeOnLan = true;
-          initrdModules = [ "igb" ];
+          boot = {
+            enable = true;
+            initrdModules = [ "igb" ];
+          };
         };
       };
       servers = {
