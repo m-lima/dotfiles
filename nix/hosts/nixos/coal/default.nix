@@ -95,12 +95,17 @@
               IdentityFile = "~/.ssh/cog_id_ed25519";
               IdentitiesOnly = true;
             };
-            "titan titant" = {
+            "titan titant titanl" = {
               HostName = "10.0.0.10";
             };
             "titant" = {
               RequestTTY = true;
               RemoteCommand = "tmux new -A";
+            };
+            "titanl" = {
+              User = "root";
+              UserKnownHostsFile = "/dev/null";
+              StrictHostKeyChecking = "no";
             };
           };
         };

@@ -111,6 +111,10 @@
             "titan titant" = {
               HostName = "100.64.0.5";
             };
+            "titanl" = {
+              HostName = "100.64.0.7";
+              User = "root";
+            };
             "coalt titant" = {
               RequestTTY = true;
               RemoteCommand = "tmux new -A";
