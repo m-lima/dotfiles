@@ -25,6 +25,7 @@
         dropbear = {
           enable = true;
           hostKey = ./_secrets/core/dropbear/hostKey.age;
+          tailscale = ./_secrets/core/dropbear/tailscale.age;
         };
         system = {
           timeZone = "Europe/Amsterdam";

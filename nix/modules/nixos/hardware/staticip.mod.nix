@@ -71,35 +71,40 @@ in
     };
 
     boot = lib.mkIf cfg.boot.enable {
-      initrd = {
-        availableKernelModules = cfg.boot.initrdModules;
-        systemd.network = {
-          enable = true;
-          networks."10-static" = {
-            matchConfig.Name = cfg.interface;
-            address = [ "${cfg.ip}/24" ];
-            gateway = [ cfg.gateway ];
-            dns = [ cfg.gateway ];
+      initrd = lib.mkMerge [
+        {
+          availableKernelModules = cfg.boot.initrdModules;
+          systemd.network = {
+            enable = true;
+            networks."10-static" = {
+              matchConfig.Name = cfg.interface;
+              address = [ "${cfg.ip}/24" ];
+              gateway = [ cfg.gateway ];
+              dns = [ cfg.gateway ];
+            };
           };
-        };
-      }
-      // lib.optionalAttrs cfg.boot.wifi {
-        secrets = {
-          "/etc/wpa_supplicant/wpa_supplicant-${cfg.interface}.conf" = "${wpaConf}";
-          ${secretsFile} = secretsFile;
-        };
-
-        systemd = {
-          packages = [ pkgs.wpa_supplicant ];
-          initrdBin = [ pkgs.wpa_supplicant ];
-          targets.initrd.wants = [ "wpa_supplicant@${cfg.interface}.service" ];
-
-          services."wpa_supplicant@" = {
-            unitConfig.DefaultDependencies = false;
-            serviceConfig.RuntimeDirectory = "wpa_supplicant/control";
+        }
+        (lib.mkIf cfg.boot.wifi {
+          secrets = {
+            "/etc/wpa_supplicant/wpa_supplicant-${cfg.interface}.conf" = "${wpaConf}";
+            ${secretsFile} = secretsFile;
           };
-        };
-      };
+
+          systemd = {
+            packages = [ pkgs.wpa_supplicant ];
+            initrdBin = [ pkgs.wpa_supplicant ];
+            targets.initrd.wants = [ "wpa_supplicant@${cfg.interface}.service" ];
+
+            services."wpa_supplicant@" = {
+              unitConfig.DefaultDependencies = false;
+              after = [ "initrd-nixos-copy-secrets.service" ];
+              wants = [ "initrd-nixos-copy-secrets.service" ];
+              before = [ "network.target" ];
+              serviceConfig.RuntimeDirectory = "wpa_supplicant/control";
+            };
+          };
+        })
+      ];
     };
   };
 }

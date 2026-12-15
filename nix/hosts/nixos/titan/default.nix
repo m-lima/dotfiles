@@ -87,12 +87,17 @@
               IdentityFile = "~/.ssh/cog_id_ed25519";
               IdentitiesOnly = true;
             };
-            "coal coalt" = {
+            "coal coalt coall" = {
               HostName = "10.0.0.11";
             };
             "coalt" = {
               RequestTTY = true;
               RemoteCommand = "tmux new -A";
+            };
+            "coall" = {
+              User = "root";
+              UserKnownHostsFile = "/dev/null";
+              StrictHostKeyChecking = "no";
             };
           };
         };

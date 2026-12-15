@@ -104,6 +104,10 @@
             "coal coalt" = {
               HostName = "100.64.0.4";
             };
+            "coall" = {
+              HostName = "100.64.0.6";
+              User = "root";
+            };
             "titan titant" = {
               HostName = "100.64.0.5";
             };

@@ -3,6 +3,7 @@ path:
   lib,
   config,
   util,
+  pkgs,
   options,
   ...
 }:
@@ -39,11 +40,17 @@ in
       description = "Path to age encrypted file with the hostKey";
       type = lib.types.path;
     };
+    tailscale = lib.mkOption {
+      description = "Path to age encrypted file with the tailnet config";
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+    };
   };
 
   config =
     let
-      secretName = util.secret.mkPath path "hostKey";
+      hostKey = util.secret.mkPath path "hostKey";
+      tailscale = util.secret.mkPath path "tailscale";
     in
     lib.mkIf cfg.enable {
       assertions = [
@@ -54,30 +61,88 @@ in
       ];
 
       age.secrets = {
-        ${secretName} = {
+        ${hostKey} = {
           rekeyFile = cfg.hostKey;
           path = "/etc/ssh/ssh_host_boot_ed25519_key";
           symlink = false;
         };
-      };
-
-      boot.initrd.network = {
-        enable = true;
-        ssh = {
-          enable = true;
-          port = cfg.port;
-          authorizedKeys = map (key: ''command="systemctl default" ${key}'') (
-            cfg.authorizedKeys
-            ++ (lib.optionals cfg.authorizeWheel (
-              lib.concatLists (
-                lib.mapAttrsToList (
-                  name: user: if lib.elem "wheel" user.extraGroups then user.openssh.authorizedKeys.keys else [ ]
-                ) config.users.users
-              )
-            ))
-          );
-          hostKeys = [ config.age.secrets.${secretName}.path ];
+        ${tailscale} = lib.mkIf (cfg.tailscale != null) {
+          rekeyFile = cfg.tailscale;
+          path = "/etc/dropscale/tailscaled.state";
+          symlink = false;
         };
       };
+
+      boot.initrd =
+        let
+          tailState = "/var/lib/dropscale";
+          tailStateFile = "${tailState}/tailscaled.state";
+        in
+        {
+          secrets = lib.mkIf (cfg.tailscale != null) {
+            ${tailStateFile} = config.age.secrets.${tailscale}.path;
+          };
+
+          systemd = lib.mkIf (cfg.tailscale != null) {
+            extraBin =
+              let
+                tailscaled = pkgs.runCommand "dropscale" { } ''
+                  install -Dm755 ${pkgs.tailscale}/bin/.tailscaled-wrapped $out/bin/tailscaled
+                '';
+              in
+              {
+                tailscaled = "${tailscaled}/bin/tailscaled";
+                tailscale = "${tailscaled}/bin/tailscaled";
+              };
+
+            services = {
+              dropscale = {
+                description = "Tailscale node agent in the initrd";
+                wantedBy = [ "initrd.target" ];
+                after = [
+                  "network-online.target"
+                  "systemd-resolved.service"
+                  "initrd-nixos-copy-secrets.service"
+                ];
+                wants = [
+                  "network-online.target"
+                  "systemd-resolved.service"
+                  "initrd-nixos-copy-secrets.service"
+                ];
+                conflicts = [ "initrd-switch-root.target" ];
+                before = [ "initrd-switch-root.target" ];
+                unitConfig.DefaultDependencies = false;
+                serviceConfig = {
+                  ExecStart = lib.concatStringsSep " " [
+                    "/bin/tailscaled"
+                    "--tun=userspace-networking"
+                    "--statedir=${tailState}"
+                    "--state=${tailStateFile}"
+                  ];
+                  Restart = "on-failure";
+                };
+              };
+            };
+          };
+
+          network = {
+            enable = true;
+            ssh = {
+              enable = true;
+              port = cfg.port;
+              authorizedKeys = map (key: ''command="systemctl default" ${key}'') (
+                cfg.authorizedKeys
+                ++ (lib.optionals cfg.authorizeWheel (
+                  lib.concatLists (
+                    lib.mapAttrsToList (
+                      name: user: if lib.elem "wheel" user.extraGroups then user.openssh.authorizedKeys.keys else [ ]
+                    ) config.users.users
+                  )
+                ))
+              );
+              hostKeys = [ config.age.secrets.${hostKey}.path ];
+            };
+          };
+        };
     };
 }

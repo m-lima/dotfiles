@@ -26,3 +26,45 @@ $ wpa_passphrase "<SSID>" "<passphrase>"
 ```
 
 This file can then be fed to the `wifi.mod.nix` module for configuring the WiFi
+
+# Tailscale
+
+The tailnet is controlled by headscale. Where the control plane is defined in `headscale.mod.nix`
+
+## Registering a node
+
+```
+$ sudo tailscale up --login-server https://<HEADSCALE_SERVER> --accept-routes
+```
+
+In this case, `--accept-routes` allows the node to access LAN IPs that are reachable from a node.
+
+To check which routes are advertised, run `sudo headscale nodes list-routes`
+
+## Boot time
+
+To enable unlocking of LUKS through the tailnet, a few steps are required. It is good practice to restrict the initrd of the locked node so that it can only accept connections throught the tailnet. `headscale.mod.nix` already defines a tag for that: `initrd`
+
+On the client (note the lack of **sude** to avoid clashing with the domain resolution of the host):
+
+```
+$ md /tmp/initrd-ts
+$ tailscaled \
+  --tun=userspace-networking \
+  --port=0 \
+  --statedir=/tmp/initrd-ts \
+  --state=/tmp/initrd-ts/tailscaled.state \
+  --socket=/tmp/initrd-ts/tailscaled.sock
+```
+
+Then, on a separate shell:
+
+```
+$ tailscale --socket=/tmp/initrd-ts/tailscaled.sock up --hostname="<HOST>-initrd" --login-server=<HEADSCALE_SERVER> --advertise-tags=tag:initrd
+```
+
+Then follow the steps from the prompt. It is fine to pass a `--user` in the register command. That will be thrown away and the tag will live on. This can be verified with:
+
+```
+$ sudo headscale nodes list
+```
