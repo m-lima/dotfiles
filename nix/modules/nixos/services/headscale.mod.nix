@@ -2,6 +2,7 @@ path:
 {
   lib,
   config,
+  pkgs,
   util,
   ...
 }:
@@ -70,6 +71,32 @@ in
       port = cfg.port;
       settings = {
         server_url = "https://${name}.${cfgNgx.baseHost}";
+
+        policy =
+          let
+            policy = {
+              tagOwners = {
+                "tag:initrd" = [ "celo@" ];
+              };
+              acls = [
+                {
+                  action = "accept";
+                  src = [ "celo@" ];
+                  dst = [ "tag:initrd:22" ];
+                }
+                {
+                  action = "accept";
+                  src = [ "autogroup:member" ];
+                  dst = [ "*:*" ];
+                }
+              ];
+            };
+            policyFile = pkgs.writeText "headscale-policy.json" (builtins.toJSON policy);
+          in
+          {
+            mode = "file";
+            path = "${policyFile}";
+          };
 
         dns = {
           magic_dns = true;
