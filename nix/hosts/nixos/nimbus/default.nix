@@ -109,4 +109,6 @@
       };
     };
   };
+
+  boot.loader.grub.configurationLimit = 5;
 }
