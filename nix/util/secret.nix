@@ -29,6 +29,8 @@ let
     in
     if builtins.length maybeSecret > 0 then builtins.head maybeSecret else default;
 
+  require = config: secret: orElse config secret (builtins.abort "Expected ragenix to be present");
+
   mapOrElse =
     config: secret: mapper: default:
     let
@@ -49,6 +51,7 @@ in
     inherit
       optional
       orElse
+      require
       mapOrElse
       mkIf
       mkMapIf

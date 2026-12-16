@@ -56,7 +56,7 @@
         };
         wifi = {
           enable = true;
-          networks = util.secret.rage.mkIf config ./_secrets/hardware/wifi/networks.rage;
+          networks = util.secret.rage.require config ./_secrets/hardware/wifi/networks.rage;
           secretsFile = ./_secrets/hardware/wifi/config.age;
         };
       };
