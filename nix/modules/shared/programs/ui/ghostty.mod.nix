@@ -35,7 +35,7 @@ in
       visible = false;
       type = lib.types.package;
       # TODO: Check that ghostty is available for darwin
-      default = if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
+      default = if pkgs.stdenv.hostPlatform.isDarwin then pkgs.ghostty-bin else pkgs.ghostty;
     };
     exec = lib.mkOption {
       readOnly = true;

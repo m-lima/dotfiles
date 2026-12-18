@@ -375,17 +375,16 @@ in
       };
 
       journald = lib.mkIf cfg.loki {
-        extraConfig = ''
-          MaxFileSec=1day
-          MaxRetentionSec=${
+        settings.Journal = {
+          MaxFileSec = "1day";
+          MaxRetentionSec =
             if cfg.retention <= 7 then
               "1day"
             else if cfg.retention <= 30 then
               "7day"
             else
-              "1month"
-          }
-        '';
+              "1month";
+        };
       };
 
     };

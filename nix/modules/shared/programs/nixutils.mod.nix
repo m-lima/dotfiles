@@ -16,7 +16,7 @@ in
     environment.systemPackages =
       let
         flake = "${config.celo.modules.core.user.homeDirectory}/code/dotfiles/nix";
-        arch = if pkgs.stdenv.isLinux then "nixos" else "darwin";
+        arch = if pkgs.stdenv.hostPlatform.isLinux then "nixos" else "darwin";
         scopeInit = ''
           flake = builtins.getFlake "${flake}";
           configuration = flake.${arch}Configurations."${config.celo.host.id}";

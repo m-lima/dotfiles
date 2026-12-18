@@ -11,7 +11,17 @@ let
     config: secret:
     if builtins.hasAttr "decrypt" builtins then
       let
-        result = builtins.decrypt /${builtins.toPath config.ragenix.key} secret;
+        # TODO: This is to avoid redoing ragenix to treat the lazy path copying (https://releases.nixos.org/nix/nix-2.35.1/manual/release-notes/rl-2.35.html)
+        materializeSecret =
+          path:
+          /.
+          + builtins.unsafeDiscardStringContext (
+            builtins.path {
+              inherit path;
+              name = builtins.baseNameOf (toString path);
+            }
+          );
+        result = builtins.decrypt /${builtins.toPath config.ragenix.key} (materializeSecret secret);
       in
       if builtins.hasAttr "ok" result then
         builtins.trace "ragenix: Decrypted ${secret}" [

@@ -1,5 +1,9 @@
 # TODO
 
+- [ ] Ragenix with lazy path
+- [ ] Ragenix with quantum hardening (move away from ssh)
+- [ ] Agenix with quantum hardening (move away from ssh)
+- [ ] Ragenix with lazy path
 - [ ] Caps to ESC
 - [ ] Make a locale that's solid. Missing ICU configuration for en_XX
 - [x] Grafana (https://grafana.com/docs/grafana/latest/setup-grafana/configure-access/configure-authentication/auth-proxy/)

@@ -3,7 +3,7 @@
 
   inputs = {
     # NixOs
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Transient dependencies
@@ -56,7 +56,7 @@
       };
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs = {
         nixpkgs.follows = "nixpkgs";
       };
@@ -69,7 +69,7 @@
       };
     };
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs = {
         nixpkgs.follows = "nixpkgs";
       };
@@ -195,7 +195,7 @@
       };
     };
     simpalt = {
-      url = "github:m-lima/simpalt?ref=nix-005";
+      url = "github:m-lima/simpalt?ref=nix-006";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";
@@ -206,7 +206,7 @@
       };
     };
     skull = {
-      url = "github:m-lima/skull?ref=nix-002";
+      url = "github:m-lima/skull?ref=nix-003";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";
