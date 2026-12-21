@@ -89,7 +89,8 @@
               };
 
               config = {
-                ragenix.key = lib.mkDefault config.celo.modules.core.agenix.identityPath;
+                # TODO: Need to either encrypt, or move to IFD, or move to a separate repo
+                ragenix.key = lib.mkDefault "${config.celo.modules.core.disko.mounts.persist.mountpoint}/etc/agenix/key";
               };
 
             }
