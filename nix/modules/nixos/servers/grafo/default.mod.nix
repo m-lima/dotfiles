@@ -10,7 +10,7 @@ path:
 let
   cfg = util.getOptions path config;
   cfgCloud = config.celo.modules.servers.cloud;
-  secret = util.secret.mkPath path;
+  secret = util.mkSecretPath path;
   nginx = util.nginx path config;
   socket = "/run/grafana/socket";
   influxdbSocket = "/run/influxdb/socket";

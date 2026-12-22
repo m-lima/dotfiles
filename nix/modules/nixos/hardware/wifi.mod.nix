@@ -23,7 +23,7 @@ in
 
   config =
     let
-      secretName = util.secret.mkPath path "config";
+      secretName = util.mkSecretPath path "config";
       secretsFile = config.age.secrets.${secretName}.path;
     in
     lib.mkIf cfg.enable {

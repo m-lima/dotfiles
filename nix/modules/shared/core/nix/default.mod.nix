@@ -8,7 +8,7 @@ path:
 }:
 let
   cfg = util.getOptions path config;
-  cache = util.secret.rage.orElse config ./_secrets/cache.rage "localhost";
+  cache = config.ragenix.decrypt ./_secrets/cache.rage;
 in
 {
   options = util.mkOptions path { description = "home manager"; };
@@ -34,7 +34,7 @@ in
           "nix-command"
           "flakes"
         ];
-        access-tokens = util.secret.rage.mkIf config ./_secrets/access_tokens.rage;
+        access-tokens = config.ragenix.decrypt ./_secrets/access_tokens.rage;
 
         # Add cache
         substituters = [ "https://${cache}" ];

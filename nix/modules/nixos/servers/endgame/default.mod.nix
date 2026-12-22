@@ -12,9 +12,9 @@ let
   cfgNgx = config.celo.modules.servers.nginx;
   cfgSysNgx = config.services.nginx;
   endgame = inputs.endgame.module.${pkgs.stdenv.hostPlatform.system};
-  secretKey = util.secret.mkPath path "key";
-  secretClientId = util.secret.mkPath path "clientId";
-  secretClientSecret = util.secret.mkPath path "clientSecret";
+  secretKey = util.mkSecretPath path "key";
+  secretClientId = util.mkSecretPath path "clientId";
+  secretClientSecret = util.mkSecretPath path "clientSecret";
 in
 {
   options = util.mkOptions path {

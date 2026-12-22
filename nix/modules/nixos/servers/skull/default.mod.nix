@@ -14,7 +14,7 @@ let
   skull = inputs.skull.packages.${pkgs.stdenv.hostPlatform.system};
   user = "skull";
   group = user;
-  secret = util.secret.mkPath path;
+  secret = util.mkSecretPath path;
 in
 {
   imports = nginx.server {

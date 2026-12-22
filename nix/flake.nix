@@ -269,6 +269,7 @@
               ./profiles/nixos
             ]
             ++ [
+              ./secrets/ragenix.nix
               agenix.nixosModules.default
               agenix-rekey.nixosModules.default
               disko.nixosModules.disko
@@ -293,6 +294,7 @@
               ./profiles/darwin
             ]
             ++ [
+              ./secrets/ragenix.nix
               agenix.darwinModules.default
               agenix-rekey.darwinModules.default
               home-manager.darwinModules.home-manager

@@ -49,8 +49,8 @@ in
 
   config =
     let
-      hostKey = util.secret.mkPath path "hostKey";
-      tailscale = util.secret.mkPath path "tailscale";
+      hostKey = util.mkSecretPath path "hostKey";
+      tailscale = util.mkSecretPath path "tailscale";
     in
     lib.mkIf cfg.enable {
       assertions = [

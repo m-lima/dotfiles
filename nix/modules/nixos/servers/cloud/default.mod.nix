@@ -9,7 +9,7 @@ path:
 }:
 let
   cfg = util.getOptions path config;
-  secret = util.secret.mkPath path;
+  secret = util.mkSecretPath path;
   user = "nextcloud";
 in
 {

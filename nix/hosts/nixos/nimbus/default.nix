@@ -25,7 +25,7 @@
         dropbear = {
           enable = true;
           hostKey = ./_secrets/core/dropbear/hostKey.age;
-          port = util.secret.rage.orElse config ./_secrets/core/dropbear/port.rage 22;
+          port = config.ragenix.decrypt ./_secrets/core/dropbear/port.rage;
         };
         impermanence = {
           retain.user.directories = [
@@ -52,7 +52,7 @@
         nginx = {
           enable = true;
           tls = true;
-          baseHost = util.secret.rage.mkIf config ./_secrets/servers/nginx/baseHost.rage;
+          baseHost = config.ragenix.decrypt ./_secrets/servers/nginx/baseHost.rage;
         };
         endgame = {
           enable = true;
@@ -65,15 +65,15 @@
         nixcache.enable = true;
         passer = {
           enable = true;
-          extraDomains = util.secret.rage.mkIf config ./_secrets/servers/passer/domains.rage;
+          extraDomains = config.ragenix.decrypt ./_secrets/servers/passer/domains.rage;
         };
         rando.enable = true;
         skull.enable = true;
         static.enable = true;
-        criscelo = util.secret.rage.mkMapIf config ./_secrets/servers/criscelo/domain.rage (domain: {
-          inherit domain;
+        criscelo = {
           enable = true;
-        });
+          domain = config.ragenix.decrypt ./_secrets/servers/criscelo/domain.rage;
+        };
       };
       services = {
         adguard.enable = true;
@@ -94,11 +94,11 @@
         };
         rustdesk = {
           enable = true;
-          host = util.secret.rage.mkIf config ./_secrets/services/rustdesk/host.rage;
+          host = config.ragenix.decrypt ./_secrets/services/rustdesk/host.rage;
         };
         ssh = {
           enable = true;
-          ports = util.secret.rage.mkIf config ./_secrets/services/ssh/ports.rage;
+          ports = config.ragenix.decrypt ./_secrets/services/ssh/ports.rage;
           totp = ./_secrets/services/ssh/totp.age;
         };
       };

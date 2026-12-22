@@ -58,7 +58,7 @@
       servers = {
         nginx = {
           enable = true;
-          baseHost = util.secret.rage.mkIf config ./_secrets/servers/nginx/baseHost.rage;
+          baseHost = config.ragenix.decrypt ./_secrets/servers/nginx/baseHost.rage;
           bindAddress = "100.64.0.5";
         };
         grafo = {
@@ -173,5 +173,5 @@
   };
 
   # Extra firewall rules
-  networking.firewall.allowedTCPPorts = util.secret.rage.mkIf config ./_secrets/core/networking/firewall.rage;
+  networking.firewall.allowedTCPPorts = config.ragenix.decrypt ./_secrets/core/networking/firewall.rage;
 }

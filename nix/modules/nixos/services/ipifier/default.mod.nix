@@ -10,7 +10,7 @@ path:
 let
   cfg = util.getOptions path config;
   ipifier = inputs.ipifier.packages.${pkgs.stdenv.hostPlatform.system}.noTimestamp;
-  secret = util.secret.mkPath path "config";
+  secret = util.mkSecretPath path "config";
 in
 {
   options = util.mkOptions path {

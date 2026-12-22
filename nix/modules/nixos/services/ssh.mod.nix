@@ -75,13 +75,13 @@ in
     };
 
     age.secrets = {
-      ${util.secret.mkPath path secret} = lib.mkIf home.enable {
+      ${util.mkSecretPath path secret} = lib.mkIf home.enable {
         group = userGroup;
       };
-      ${util.secret.mkPath path "hosts"} = lib.mkIf home.enable {
+      ${util.mkSecretPath path "hosts"} = lib.mkIf home.enable {
         group = userGroup;
       };
-      ${util.secret.mkPath path "totp"} = lib.mkIf hasTotp {
+      ${util.mkSecretPath path "totp"} = lib.mkIf hasTotp {
         rekeyFile = cfg.totp;
         owner = user.userName;
         group = userGroup;

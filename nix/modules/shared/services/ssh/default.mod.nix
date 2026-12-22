@@ -126,20 +126,20 @@ in
         };
 
       age.secrets = {
-        ${util.secret.mkPath path secret} = lib.mkIf home.enable {
+        ${util.mkSecretPath path secret} = lib.mkIf home.enable {
           rekeyFile = ./_secrets/${secret}.age;
           path = "${user.homeDirectory}/.ssh/id_ed25519";
           owner = user.userName;
           symlink = false;
         };
-        ${util.secret.mkPath path "hosts"} = lib.mkIf home.enable {
+        ${util.mkSecretPath path "hosts"} = lib.mkIf home.enable {
           rekeyFile = ./_secrets/hosts.age;
           mode = "444";
           owner = user.userName;
         };
       }
       // (listToAttrs (name: {
-        name = util.secret.mkPath path (builtins.baseNameOf name.private);
+        name = util.mkSecretPath path (builtins.baseNameOf name.private);
         value = {
           rekeyFile = name.private;
           path = "${user.homeDirectory}/.ssh/${cleanName ".age" name.private}";
@@ -162,7 +162,7 @@ in
         programs.ssh = {
           enable = true;
           enableDefaultConfig = false;
-          includes = [ config.age.secrets.${util.secret.mkPath path "hosts"}.path ];
+          includes = [ config.age.secrets.${util.mkSecretPath path "hosts"}.path ];
           settings = cfg.extraHosts // {
             "*" = {
               userKnownHostsFile = "${xdg.abs "dataHome"}/ssh/known_hosts";

@@ -1,6 +1,5 @@
 {
   config,
-  util,
   ...
 }:
 {
@@ -29,10 +28,7 @@
       services = {
         keyring.enable = true;
         mdns.enable = true;
-        ssh = {
-          enable = true;
-          ports = [ 22 ] ++ (util.secret.rage.optional config ./_secrets/services/ssh/ports.rage);
-        };
+        ssh.enable = true;
       };
       programs = {
         skull.enable = true;

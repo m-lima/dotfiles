@@ -44,7 +44,7 @@ in
     };
 
     age.secrets = {
-      ${util.secret.mkPath path "password"} = {
+      ${util.mkSecretPath path "password"} = {
         rekeyFile = ./_secrets/${host}/password.age;
         owner = user.userName;
         group = config.users.users.${user.userName}.group;
@@ -58,7 +58,7 @@ in
           + lib.optionalString (cfg.components != [ ]) (
             " --components=" + builtins.concatStringsSep "," cfg.components
           )
-          + " < ${config.age.secrets.${util.secret.mkPath path "password"}.path}"
+          + " < ${config.age.secrets.${util.mkSecretPath path "password"}.path}"
         );
       in
       {

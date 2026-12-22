@@ -56,14 +56,14 @@
         };
         wifi = {
           enable = true;
-          networks = util.secret.rage.require config ./_secrets/hardware/wifi/networks.rage;
+          networks = config.ragenix.decrypt ./_secrets/hardware/wifi/networks.rage;
           secretsFile = ./_secrets/hardware/wifi/config.age;
         };
       };
       servers = {
         nginx = {
           enable = true;
-          baseHost = util.secret.rage.mkIf config ./_secrets/servers/nginx/baseHost.rage;
+          baseHost = config.ragenix.decrypt ./_secrets/servers/nginx/baseHost.rage;
           bindAddress = "100.64.0.4";
         };
         jelly = {
@@ -158,5 +158,5 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = util.secret.rage.mkIf config ./_secrets/core/networking/firewall.rage;
+  networking.firewall.allowedTCPPorts = config.ragenix.decrypt ./_secrets/core/networking/firewall.rage;
 }

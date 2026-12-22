@@ -25,7 +25,7 @@ in
 
   config = lib.mkIf cfg.enable {
     age.secrets = {
-      ${util.secret.mkPath path key} = {
+      ${util.mkSecretPath path key} = {
         rekeyFile = ./_secrets/${key}.age;
       };
     };
@@ -37,7 +37,7 @@ in
 
     services.nix-serve = {
       enable = true;
-      secretKeyFile = config.age.secrets.${util.secret.mkPath path key}.path;
+      secretKeyFile = config.age.secrets.${util.mkSecretPath path key}.path;
     };
   };
 }

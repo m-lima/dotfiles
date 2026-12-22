@@ -11,7 +11,7 @@ let
   cfgNgx = config.celo.modules.servers.nginx;
   nginx = util.nginx path config;
   name = "vepeene";
-  dnsSecret = util.secret.mkPath path "dns";
+  dnsSecret = util.mkSecretPath path "dns";
 in
 {
   imports = nginx.server {
