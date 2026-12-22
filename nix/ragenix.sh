@@ -14,8 +14,8 @@ ACTION:
     Decrypt INPUT into OUTPUT using IDENTITY, where all parameters are paths
 
 IDENTITY:
-  Defaults to /etc/ssh/ssh_host_ed25519_key for decryption, and
-  /etc/ssh/ssh_host_ed25519_key.pub for encryption
+  Defaults to /etc/ragenix/key for decryption, and
+  ./secrets/pubkey/<HOST>/age.key.pub for encryption
   If passed 'all' for encryption, it will encrypt for all know pubkeys
 EOF
 }
@@ -23,7 +23,7 @@ EOF
 function encrypt {
   local input="${1}"
   local output="${2}"
-  local identity="/etc/ssh/ssh_host_ed25519_key.pub"
+  local identity="$(realpath $(dirname "${0}"))"/secrets/pubkey/"$(hostname)"/age.key.pub
 
   if [ -z "${input}" ]; then
     echo "Missing INPUT" >&2
@@ -41,7 +41,7 @@ function encrypt {
 
   if [[ "${3}" == "all" ]]; then
     identity=()
-    for r in "$(realpath $(dirname "${0}"))"/secrets/pubkey/*/*.pub; do
+    for r in "$(realpath $(dirname "${0}"))"/secrets/pubkey/*/age.key.pub; do
       identity+="-R"
       identity+="${r}"
     done
@@ -64,7 +64,7 @@ function encrypt {
 
 function decrypt {
   local input="${1}"
-  local identity="/etc/ssh/ssh_host_ed25519_key"
+  local identity="/etc/ragenix/key"
   local sudo="";
 
   if [ -z "${input}" ]; then

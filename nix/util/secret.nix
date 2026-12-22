@@ -9,28 +9,17 @@ let
 
   optional =
     config: secret:
-    if builtins.hasAttr "decrypt" builtins then
-      let
-        # TODO: This is to avoid redoing ragenix to treat the lazy path copying (https://releases.nixos.org/nix/nix-2.35.1/manual/release-notes/rl-2.35.html)
-        materializeSecret =
-          path:
-          /.
-          + builtins.unsafeDiscardStringContext (
-            builtins.path {
-              inherit path;
-              name = builtins.baseNameOf (toString path);
-            }
-          );
-        result = builtins.decrypt /${builtins.toPath config.ragenix.key} (materializeSecret secret);
-      in
-      if builtins.hasAttr "ok" result then
-        builtins.trace "ragenix: Decrypted ${secret}" [
-          result.ok
-        ]
-      else
-        builtins.warn "${result.err}. Skipping ${secret}" [ ]
+    let
+      result = import (config.celo.modules.core.ragenix.decrypt secret);
+    in
+    if result ? ok then
+      builtins.trace "ragenix: Decrypted ${secret}" [
+        result.ok
+      ]
     else
-      builtins.warn "Ragenix is not yet initialized. Skipping ${secret}" [ ];
+      builtins.warn ''
+        ${result.err}
+        Skipping ${secret}'' [ ];
 
   orElse =
     config: secret: default:

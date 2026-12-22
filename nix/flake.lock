@@ -673,42 +673,6 @@
         "type": "github"
       }
     },
-    "ragenix": {
-      "inputs": {
-        "crane": [
-          "crane"
-        ],
-        "fenix": [
-          "fenix"
-        ],
-        "flake-utils": [
-          "flake-utils"
-        ],
-        "helper": [
-          "nix-template"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "treefmt-nix": [
-          "treefmt-nix"
-        ]
-      },
-      "locked": {
-        "lastModified": 1780861290,
-        "narHash": "sha256-KtQbQSWOJ6G+z7y+kLTyFTfCjxeTPicHOIWaocUuguY=",
-        "owner": "m-lima",
-        "repo": "ragenix",
-        "rev": "365471ebda7fba8cb428b0a93052043534206015",
-        "type": "github"
-      },
-      "original": {
-        "owner": "m-lima",
-        "ref": "nix-002",
-        "repo": "ragenix",
-        "type": "github"
-      }
-    },
     "rando": {
       "inputs": {
         "crane": [
@@ -771,7 +735,6 @@
         "passer": "passer",
         "peanut": "peanut",
         "plasma-manager": "plasma-manager",
-        "ragenix": "ragenix",
         "rando": "rando",
         "sddm-sugar-candy-nix": "sddm-sugar-candy-nix",
         "simpalt": "simpalt",

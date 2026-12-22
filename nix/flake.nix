@@ -172,17 +172,6 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
-    ragenix = {
-      url = "github:m-lima/ragenix?ref=nix-002";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        crane.follows = "crane";
-        fenix.follows = "fenix";
-        flake-utils.follows = "flake-utils";
-        helper.follows = "nix-template";
-        treefmt-nix.follows = "treefmt-nix";
-      };
-    };
     rando = {
       url = "github:m-lima/rando?ref=nix-003";
       inputs = {
@@ -249,7 +238,6 @@
       flake-utils,
       home-manager,
       impermanence,
-      ragenix,
       sddm-sugar-candy-nix,
       treefmt-nix,
       ...
@@ -286,7 +274,6 @@
               disko.nixosModules.disko
               home-manager.nixosModules.home-manager
               impermanence.nixosModules.impermanence
-              ragenix.nixosModules.default
               sddm-sugar-candy-nix.nixosModules.default
             ];
         };
@@ -309,7 +296,6 @@
               agenix.darwinModules.default
               agenix-rekey.darwinModules.default
               home-manager.darwinModules.home-manager
-              ragenix.nixosModules.default
             ];
         };
     in

@@ -222,3 +222,21 @@ $ nixos-generate-config --root /mnt
 - It is important to encrypt the swap. We need to add `randomEncryption.enable = true` to the swap device.
 - It is not possible to use the disk UUID for the swap since it will be erased on every boot. It must use `/dev/disk/by-partuuid/<uuid>`, where the **partuuid** value can be grabbed by `ls`ing the given directory.
 - For capturing boot logs, the `@log` subvolume must be mounted with `neededForBoot = true`
+
+# Agenix / Ragenix
+
+There are two modes of encryption of configuration. One that uses `agenix` (`agenix-rekey`) and one that uses `rage` (`ragenix`).
+
+Agenix nix will decrypt at runtime and mount the secrets as files, while ragenix will use an IFD to load the configuration during evaluation.
+
+> [!WARNING]
+>
+> Ragenix IFD should never be used for **true** secrets as they will be world-readable in the store. Use only for minor things like host names, ports, etc
+
+Both of them will use the keypair in `/etc/ragenix/key` (`/persist/etc/ragenix/key`) to dencrypt. The public side of the key is also copied to `./secrets/pubkey/<HOST>/age.key.pub` so that the secrets can be rekeyed.
+
+There is a master key in `./secrets/key.{age,pub}` that applies to agenix-rekey that is used for decrypting and reencrypting with the runtime public key (from above)
+
+> [!NOTE]
+>
+> Host keys must be generated with `rage-keygen -o /persist/etc/ragenix/key` (or `/etc/ragenix/key` if on Darwin) and the public side copied to the `./secrets/pub` directory when bootstraping a new host

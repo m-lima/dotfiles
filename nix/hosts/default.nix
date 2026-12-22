@@ -49,7 +49,7 @@
       # Builds a list of modules to load for this configuration
       # It does three things:
       # * Takes the host id and definition
-      # * Adds default configuration values and ragenix configuration
+      # * Adds default configuration values
       # * Imports the REQUIRED hardware-configuration
       # * Imports any extra users
       #
@@ -87,12 +87,6 @@
                   };
                 };
               };
-
-              config = {
-                # TODO: Need to either encrypt, or move to IFD, or move to a separate repo
-                ragenix.key = lib.mkDefault "${config.celo.modules.core.disko.mounts.persist.mountpoint}/etc/agenix/key";
-              };
-
             }
           )
         ]

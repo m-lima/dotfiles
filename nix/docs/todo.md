@@ -1,11 +1,16 @@
 # TODO
 
-- [ ] Ragenix with lazy path
-- [ ] Ragenix with quantum hardening (move away from ssh)
-- [ ] Agenix with quantum hardening (move away from ssh)
-- [ ] Ragenix with lazy path
+- [ ] Reorg modules so that host type is not a parent directory
+- [ ] Create separate repo for secrets
+- [ ] Update init.sh with new steps
+- [ ] Copy new keys (impermanence)
+- [ ] Reencrypt ragenix
 - [ ] Caps to ESC
 - [ ] Make a locale that's solid. Missing ICU configuration for en_XX
+- [x] Ragenix using IFD
+- [-] Ragenix with lazy path
+- [x] Ragenix with quantum hardening (move away from ssh)
+- [x] Agenix with quantum hardening (move away from ssh)
 - [x] Grafana (https://grafana.com/docs/grafana/latest/setup-grafana/configure-access/configure-authentication/auth-proxy/)
 - [-] Wifi keeps crashing in coal
 - [x] Disable sleep in coal

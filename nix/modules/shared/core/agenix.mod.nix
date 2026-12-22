@@ -19,14 +19,18 @@ in
       type = lib.types.coercedTo lib.types.path (
         x: if builtins.isPath x then builtins.readFile x else x
       ) lib.types.singleLineStr;
-      default = /${rootDir}/secrets/pubkey/${host}/age.pub;
+      default = /${rootDir}/secrets/pubkey/${host}/age.key.pub;
       example = "ssh-rsa AAAAB3NzaC1yc2etc/etc/etcjwrsh8e596z6J0l7 example@host";
     };
     identityPath = lib.mkOption {
       type = lib.types.singleLineStr;
       description = "Path to a private key to use as identity for decryption";
       example = "/etc/ssh/ssh_host_ed25519_key";
-      default = "${config.celo.modules.core.disko.mounts.persist.mountpoint}/etc/agenix/key";
+      default =
+        if util.given.impermanenceActive config then
+          "${config.celo.modules.core.disko.mounts.persist.mountpoint}/etc/ragenix/key"
+        else
+          "/etc/ragenix/key";
     };
   };
 
