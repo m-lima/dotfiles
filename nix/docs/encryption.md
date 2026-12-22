@@ -237,6 +237,21 @@ Both of them will use the keypair in `/etc/ragenix/key` (`/persist/etc/ragenix/k
 
 There is a master key in `./secrets/key.{age,pub}` that applies to agenix-rekey that is used for decrypting and reencrypting with the runtime public key (from above)
 
-> [!NOTE]
->
-> Host keys must be generated with `rage-keygen -o /persist/etc/ragenix/key` (or `/etc/ragenix/key` if on Darwin) and the public side copied to the `./secrets/pub` directory when bootstraping a new host
+## New hosts
+
+Host keys must be generated with `rage-keygen -o /persist/etc/ragenix/key` (or `/etc/ragenix/key` if on Darwin) and the public side copied to the `./secrets/pub` directory when bootstraping a new host
+
+Additionally, the private key must be accessible by the sandbox
+
+```
+$ sudo chown root:nixbld /persist/etc/ragenix/key
+$ sudo chmod 0440 /persist/etc/ragenix/key
+```
+
+
+A new host, before setting `nix.setting.extra-path`, one can use
+```
+$ sudo -i
+$ export NIX_CONFIG="extra-sandbox-paths = /persist/etc/ragenix/key?"
+$ nixos-rebuild test
+```

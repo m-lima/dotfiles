@@ -2,11 +2,11 @@
 
 - [ ] Reorg modules so that host type is not a parent directory
 - [ ] Create separate repo for secrets
-- [ ] Update init.sh with new steps
 - [ ] Copy new keys (impermanence)
 - [ ] Reencrypt ragenix
 - [ ] Caps to ESC
 - [ ] Make a locale that's solid. Missing ICU configuration for en_XX
+- [-] Update init.sh with new steps
 - [x] Ragenix using IFD
 - [-] Ragenix with lazy path
 - [x] Ragenix with quantum hardening (move away from ssh)
