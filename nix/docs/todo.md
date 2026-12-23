@@ -1,8 +1,5 @@
 # TODO
 
-- [ ] Upgrade Nextcloud
-  - [ ] v34
-  - [ ] v35
 - [ ] Reorg modules so that host type is not a parent directory
 - [ ] Create separate repo for secrets
 - [ ] Reencrypt ragenix
@@ -12,6 +9,9 @@
   - [x] nimbus
 - [ ] Caps to ESC
 - [ ] Make a locale that's solid. Missing ICU configuration for en_XX
+- [x] Upgrade Nextcloud
+  - [x] v34
+  - [x] v35
 - [x] Copy new keys (impermanence)
 - [-] Update init.sh with new steps
 - [x] Ragenix using IFD
