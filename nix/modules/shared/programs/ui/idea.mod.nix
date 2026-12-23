@@ -15,7 +15,7 @@ in
   config = util.given.enforcedHome path config cfg.enable {
     home-manager = {
       home = {
-        packages = [ pkgs.jetbrains.idea ];
+        packages = [ pkgs.intellij-idea ];
         file = {
           ".ideavimrc".text =
             ""

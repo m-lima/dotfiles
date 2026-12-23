@@ -98,7 +98,7 @@
 
     # Local dependencies
     blank = {
-      url = "github:m-lima/blank?ref=nix-001";
+      url = "github:m-lima/blank?ref=nix-002";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";

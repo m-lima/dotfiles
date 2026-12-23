@@ -4,7 +4,7 @@
 - [ ] Create separate repo for secrets
 - [ ] Reencrypt ragenix
   - [ ] titan
-  - [ ] blackcog
+  - [x] blackcog
   - [x] coal
   - [x] nimbus
 - [ ] Caps to ESC
