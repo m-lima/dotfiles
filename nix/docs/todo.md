@@ -5,10 +5,14 @@
   - [ ] v35
 - [ ] Reorg modules so that host type is not a parent directory
 - [ ] Create separate repo for secrets
-- [ ] Copy new keys (impermanence)
 - [ ] Reencrypt ragenix
+  - [ ] titan
+  - [ ] blackcog
+  - [x] coal
+  - [x] nimbus
 - [ ] Caps to ESC
 - [ ] Make a locale that's solid. Missing ICU configuration for en_XX
+- [x] Copy new keys (impermanence)
 - [-] Update init.sh with new steps
 - [x] Ragenix using IFD
 - [-] Ragenix with lazy path
