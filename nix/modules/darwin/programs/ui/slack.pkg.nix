@@ -13,7 +13,7 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "Slack";
-    version = "4.52.178";
+    version = "4.53.304";
     nativeBuildInputs = [
       undmg
       unzip
@@ -21,7 +21,7 @@ stdenvNoCC.mkDerivation (
 
     src = fetchurl {
       inherit url;
-      hash = "sha256-iQnCIrgFVSwYs+hkANxrkAf4i5mtuhC8IQ0513Z+EW8=";
+      hash = "sha256-dT5Qajl3sBBpRcmsVJrhL3QIPBo51lwhgbKOPLmbc5A=";
     };
 
     sourceRoot = ".";

@@ -14,11 +14,11 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "Nextcloud";
-    version = "35.0.2";
+    version = "35.0.7";
 
     src = fetchurl {
       inherit url;
-      hash = "sha256-RibDI8saMfMircwK8JLU91Ou+bXJMMSXKKmgvdW+xCY=";
+      hash = "sha256-ms6EmK29q3xyJrIj8tJHIDzoABgD/dvJ1jo6QXn0xkI=";
     };
 
     sourceRoot = ".";

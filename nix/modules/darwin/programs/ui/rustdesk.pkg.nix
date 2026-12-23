@@ -15,7 +15,7 @@ stdenvNoCC.mkDerivation (
   in
   {
     pname = "RustDesk";
-    version = "1.5.0";
+    version = "1.5.5";
     nativeBuildInputs = [
       undmg
       unzip
@@ -23,7 +23,7 @@ stdenvNoCC.mkDerivation (
 
     src = fetchurl {
       inherit url;
-      hash = "sha256-OSmwpDIefQ9WGjFwWXmL6ILWXezFloHrdwYfjv5W+/Q=";
+      hash = "sha256-m6fjFXnSBfjkWqJwH0dvC9QoAPgWqYFnrexRICyY6wo=";
     };
 
     sourceRoot = ".";
