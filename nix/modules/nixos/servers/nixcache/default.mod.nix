@@ -37,6 +37,7 @@ in
 
     services.nix-serve = {
       enable = true;
+      package = pkgs.nix-serve-ng;
       secretKeyFile = config.age.secrets.${util.mkSecretPath path key}.path;
     };
   };

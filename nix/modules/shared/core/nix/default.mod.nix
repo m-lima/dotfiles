@@ -37,8 +37,10 @@ in
         access-tokens = config.ragenix.decrypt ./_secrets/access_tokens.rage;
 
         # Add cache
-        substituters = [ "https://${cache}" ];
+        substituters = [ "https://${cache}?priority=50" ];
         trusted-public-keys = [ "${cache}:d5f3OptR3pkL3kUU1eElQxlISPWylkCGthlOZ9qt+Mw=" ];
+        fallback = true;
+        connect-timeout = 60;
       };
     };
   };
