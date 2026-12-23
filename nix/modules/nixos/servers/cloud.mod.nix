@@ -46,7 +46,7 @@ in
     };
 
     package = options.services.nextcloud.package // {
-      default = pkgs.nextcloud34;
+      default = pkgs.nextcloud35;
     };
   };
 
