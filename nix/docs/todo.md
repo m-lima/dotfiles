@@ -1,5 +1,8 @@
 # TODO
 
+- [ ] Upgrade Nextcloud
+  - [ ] v34
+  - [ ] v35
 - [ ] Reorg modules so that host type is not a parent directory
 - [ ] Create separate repo for secrets
 - [ ] Copy new keys (impermanence)

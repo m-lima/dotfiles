@@ -119,7 +119,7 @@
       };
     };
     endgame = {
-      url = "github:m-lima/endgame?ref=nix-007";
+      url = "github:m-lima/endgame?ref=nix-008";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         crane.follows = "crane";

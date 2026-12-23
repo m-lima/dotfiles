@@ -31,12 +31,6 @@ in
 
     tls = lib.mkEnableOption "automatically generate certificates";
 
-    acmeEmail = lib.mkOption {
-      type = lib.types.nullOr lib.types.singleLineStr;
-      description = "Email to use for ACME registration";
-      default = config.ragenix.decrypt ./_secrets/email.rage;
-    };
-
     proxyProtocol = lib.mkOption {
       type = lib.types.either lib.types.bool lib.types.port;
       description = ''
@@ -197,7 +191,6 @@ in
     security = lib.mkIf cfg.tls {
       acme = {
         acceptTerms = true;
-        defaults.email = cfg.acmeEmail;
       };
     };
 

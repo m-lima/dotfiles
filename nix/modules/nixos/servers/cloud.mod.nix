@@ -63,14 +63,6 @@ in
       }
     ];
 
-    age.secrets = {
-      ${secret "adminPass"} = {
-        rekeyFile = ./_secrets/adminPass.age;
-        owner = user;
-        group = user;
-      };
-    };
-
     services = {
       nextcloud = {
         enable = true;
@@ -83,8 +75,6 @@ in
         database.createLocally = true;
         config = {
           dbtype = "pgsql";
-          adminuser = cfg.user;
-          adminpassFile = config.age.secrets.${secret "adminPass"}.path;
         };
 
         extraApps = lib.mkIf cfg.sharedDir {

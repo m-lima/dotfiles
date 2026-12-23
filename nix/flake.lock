@@ -224,16 +224,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1790951864,
-        "narHash": "sha256-WAtbFFHbjqqkX70Z7EixJWPS6LQDcuOfTmObwE3NE0Q=",
+        "lastModified": 1798024914,
+        "narHash": "sha256-4aYGCn9DS3P13jcqbAV9qUXImT/kWxo4f6kV0C+STlc=",
         "owner": "m-lima",
         "repo": "endgame",
-        "rev": "160ddc5ed44809664fb9d2b0747b6531bd55b265",
+        "rev": "e483180a2df4216b989b32596b858f5d9da720f6",
         "type": "github"
       },
       "original": {
         "owner": "m-lima",
-        "ref": "nix-007",
+        "ref": "nix-008",
         "repo": "endgame",
         "type": "github"
       }
@@ -806,11 +806,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797500476,
-        "narHash": "sha256-qeedqaId+HeHfHrkxml8MTFX+EURbTVc3Sty4mnMJOM=",
+        "lastModified": 1798022810,
+        "narHash": "sha256-xcKkiZitO10ZBNAg6WiktumboGBUK09srULFTPC1XHU=",
         "owner": "m-lima",
         "repo": "simpalt",
-        "rev": "8ebc6c1819bf61692a81ad650dc4f4d6c0f5442f",
+        "rev": "fb36638fc9c5e097615a3481d6bde490d260ea12",
         "type": "github"
       },
       "original": {

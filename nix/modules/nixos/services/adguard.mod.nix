@@ -38,8 +38,7 @@ in
       enable = true;
       mutableSettings = false;
 
-      host = cfg.host;
-      port = cfg.port;
+      settings.http.address = "${cfg.host}:${toString cfg.port}";
       openFirewall = true;
 
       settings = {
