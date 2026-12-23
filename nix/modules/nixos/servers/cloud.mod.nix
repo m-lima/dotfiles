@@ -9,7 +9,6 @@ path:
 }:
 let
   cfg = util.getOptions path config;
-  secret = util.mkSecretPath path;
   user = "nextcloud";
 in
 {
@@ -47,7 +46,7 @@ in
     };
 
     package = options.services.nextcloud.package // {
-      default = pkgs.nextcloud33;
+      default = pkgs.nextcloud34;
     };
   };
 
