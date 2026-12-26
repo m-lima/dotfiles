@@ -22,6 +22,7 @@ in
       default = /${rootDir}/secrets/pubkey/${host}/age.key.pub;
       example = "ssh-rsa AAAAB3NzaC1yc2etc/etc/etcjwrsh8e596z6J0l7 example@host";
     };
+
     identityPath = lib.mkOption {
       type = lib.types.singleLineStr;
       description = "Path to a private key to use as identity for decryption";
