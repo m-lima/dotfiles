@@ -4,27 +4,40 @@ path:
   config,
   options,
   util,
+  secrets,
   ...
 }:
 let
   cfg = util.getOptions path config;
   xdg = util.xdg config;
+  sshSecrets = secrets.age.ssh;
   home = config.celo.modules.core.home;
   user = config.celo.modules.core.user;
-  secret = config.celo.host.id;
+  host = config.celo.host.id;
+  keypairType = lib.types.submodule {
+    options = {
+      private = lib.mkOption {
+        type = secrets.type;
+        description = "Private side of the key. Should be agenix encrypted";
+      };
+      public = lib.mkOption {
+        type = lib.types.singleLineStr;
+        description = "Public side of the key. Should be the literal value to be copied with the `<name_of_private_key>.pub`";
+      };
+    };
+  };
+  removeSuffix =
+    suffix: name: if lib.hasSuffix suffix name then lib.strings.removeSuffix suffix name else name;
 in
 {
   options = util.mkOptions path {
     listen = lib.mkEnableOption "listen for SSH connections" // {
       default = true;
     };
+
     authorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.singleLineStr;
-      default = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJWz+qMP0BBpeBLzCCHxr4wLSNz8rGZpPvhoppP6zegF lima@silver"
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHbQEGzU+WY8GwNy5Xwyx9BbyQvUhZ5yC4RNngB/pJeX celo@silverPhone"
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFXt8VCmaSB/ZAnZkld/yy59UcQOCV14nHCwOmLyIKE1 lima@BlackDiamond"
-      ];
+      default = [ ];
       description = ''
         A list of verbatim OpenSSH public keys that should be added to the
         user's authorized keys. The keys are added to a file that the SSH
@@ -39,55 +52,38 @@ in
         "ssh-ed25519 AAAAC3NzaCetcetera/etceteraJZMfk3QPfQ foo@bar"
       ];
     };
+
     authorizeNixHosts = lib.mkEnableOption "add known Nix hosts as authorized keys" // {
       default = true;
     };
+
     extraKeys = lib.mkOption {
-      type = lib.types.listOf (
-        lib.types.submodule {
-          options = {
-            private = lib.mkOption {
-              type = lib.types.path;
-              description = "Private side of the key. Should be agenix encrypted and contain the `.age` extension";
-            };
-            public = lib.mkOption {
-              type = lib.types.path;
-              description = "Public side of the key. Should be agenix encrypted and contain the `.pub` extension";
-            };
-          };
-        }
-      );
+      type = lib.types.listOf keypairType;
       description = ''
         List of additional keypairs.
         The private and public side must share the same name, with different extensions.
         It is important to use a name recognizable by OpenSSH'';
       example = [
         {
-          private = ./id_ed25519_key.age;
-          public = ./id_ed25519_key.pub;
+          private = path.to.key.age;
+          public = builtins.readFile ./path/to/key.pub;
         }
       ];
       default = [ ];
     };
+
     extraHosts = (options.home-manager.users.type.getSubOptions [ ]).programs.ssh.settings;
   };
 
   config =
     let
       listToAttrs = mapper: list: builtins.listToAttrs (map mapper list);
-      cleanName = suffix: name: lib.strings.removeSuffix suffix (builtins.baseNameOf name);
     in
     lib.mkIf cfg.enable {
       assertions = [
         {
           assertion = builtins.hasAttr "*" cfg.extraHosts == false;
           message = "Cannot use '*' as an extra host";
-        }
-        {
-          assertion = builtins.all (
-            k: (cleanName ".age" k.private) == (cleanName ".pub" k.public)
-          ) cfg.extraKeys;
-          message = "Extra keys must have have the same name, just different extensions `.age` and `.pub`";
         }
       ];
 
@@ -102,8 +98,8 @@ in
             ++ (lib.optionals cfg.authorizeNixHosts (
               map builtins.readFile (
                 lib.flatten (
-                  lib.mapAttrsToList (k: v: lib.optional (v == "regular" && lib.hasSuffix ".pub" k) ./_secrets/${k}) (
-                    builtins.readDir ./_secrets
+                  lib.mapAttrsToList (k: v: lib.optional (v == "regular" && lib.hasSuffix ".pub" k) ./keys/${k}) (
+                    builtins.readDir ./keys
                   )
                 )
               )
@@ -125,44 +121,46 @@ in
               };
         };
 
-      age.secrets = {
-        ${util.mkSecretPath path secret} = lib.mkIf home.enable {
-          rekeyFile = ./_secrets/${secret}.age;
-          path = "${user.homeDirectory}/.ssh/id_ed25519";
-          owner = user.userName;
-          symlink = false;
-        };
-        ${util.mkSecretPath path "hosts"} = lib.mkIf home.enable {
-          rekeyFile = ./_secrets/hosts.age;
-          mode = "444";
-          owner = user.userName;
-        };
-      }
-      // (listToAttrs (name: {
-        name = util.mkSecretPath path (builtins.baseNameOf name.private);
-        value = {
-          rekeyFile = name.private;
-          path = "${user.homeDirectory}/.ssh/${cleanName ".age" name.private}";
-          owner = user.userName;
-          symlink = false;
-        };
-      }) cfg.extraKeys);
+      age.secrets = lib.mkMerge [
+        (lib.mkIf home.enable {
+          ${sshSecrets.id.${user.userName}.ed25519.${host}.name} = {
+            file = sshSecrets.id.${user.userName}.ed25519.${host}.path;
+            path = "${user.homeDirectory}/.ssh/id_ed25519";
+            owner = user.userName;
+            symlink = false;
+          };
+          ${sshSecrets.hosts.name} = {
+            file = sshSecrets.hosts.path;
+            mode = "444";
+            owner = user.userName;
+          };
+        })
+        (listToAttrs (key: {
+          name = key.private.name;
+          value = {
+            file = key.private.path;
+            path = "${user.homeDirectory}/.ssh/${removeSuffix "_${host}" key.private.name}";
+            owner = user.userName;
+            symlink = false;
+          };
+        }) cfg.extraKeys)
+      ];
 
       home-manager = util.given.home config {
         home.file = {
-          ".ssh/id_ed25519.pub".source = ./_secrets/${secret}.pub;
+          ".ssh/id_ed25519.pub".source = ./keys/${host}.pub;
         }
-        // (listToAttrs (name: {
-          name = ".ssh/${builtins.baseNameOf name.public}";
+        // (listToAttrs (key: {
+          name = ".ssh/${removeSuffix "_${host}" key.private.name}.pub";
           value = {
-            source = name.public;
+            text = key.public;
           };
         }) cfg.extraKeys);
 
         programs.ssh = {
           enable = true;
           enableDefaultConfig = false;
-          includes = [ config.age.secrets.${util.mkSecretPath path "hosts"}.path ];
+          includes = [ config.age.secrets.${sshSecrets.hosts.name}.path ];
           settings = cfg.extraHosts // {
             "*" = {
               userKnownHostsFile = "${xdg.abs "dataHome"}/ssh/known_hosts";

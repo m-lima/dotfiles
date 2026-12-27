@@ -114,15 +114,15 @@
       "locked": {
         "lastModified": 1780614237,
         "narHash": "sha256-1fb/haQLz4IRoZUaQVgHMfeVu8aWnTNFtH5pSH/FSjQ=",
-        "ref": "refs/heads/master",
+        "owner": "m-lima",
+        "repo": "criscelo",
         "rev": "a9bb8a6847790bdc3d0ea3dd37962e225f41d90c",
-        "revCount": 26,
-        "type": "git",
-        "url": "ssh://git@github.com/m-lima/criscelo"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/m-lima/criscelo"
+        "owner": "m-lima",
+        "repo": "criscelo",
+        "type": "github"
       }
     },
     "devshell": {
@@ -491,6 +491,22 @@
         "type": "github"
       }
     },
+    "nix-secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798365594,
+        "narHash": "sha256-Y6cvJ+LO6EZV8v34ZLPQ8IyD+rIxzsg+Ap3wjInt42M=",
+        "owner": "m-lima",
+        "repo": "nix-secrets",
+        "rev": "ff57e1eaf4fc368c598248572ae3d2b59f9aed09",
+        "type": "github"
+      },
+      "original": {
+        "owner": "m-lima",
+        "repo": "nix-secrets",
+        "type": "github"
+      }
+    },
     "nix-template": {
       "locked": {
         "lastModified": 1797494772,
@@ -729,6 +745,7 @@
         "ipifier": "ipifier",
         "msaler": "msaler",
         "nix-darwin": "nix-darwin",
+        "nix-secrets": "nix-secrets",
         "nix-template": "nix-template",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",

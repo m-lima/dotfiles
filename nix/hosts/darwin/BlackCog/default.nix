@@ -1,4 +1,4 @@
-{ ... }:
+{ secrets, ... }:
 {
   celo = {
     profiles = {
@@ -84,8 +84,8 @@
           listen = false;
           extraKeys = [
             {
-              private = ./_secrets/services/ssh/cog_id_ed25519.age;
-              public = ./_secrets/services/ssh/cog_id_ed25519.pub;
+              private = secrets.age.ssh.id.cog.ed25519.BlackCog;
+              public = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGNm7PXXhjApR0VmJgipfkNv4muS75kRyLAVwK63SPf7";
             }
           ];
           extraHosts = {

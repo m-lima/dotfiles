@@ -2,6 +2,10 @@
 
 - [ ] Reorg modules so that host type is not a parent directory
 - [ ] Create separate repo for secrets
+  - [ ] Move module for ragenix
+  - [ ] Add check for orphan/stale secrets
+  - [ ] Remove all `_secrets` directories
+  - [ ] Remove mkSecretPath
 - [ ] Reencrypt ragenix
   - [ ] titan
   - [x] blackcog

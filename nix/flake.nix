@@ -74,6 +74,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    nix-secrets = {
+      url = "github:m-lima/nix-secrets";
+      flake = false;
+    };
     plasma-manager = {
       url = "github:nix-community/plasma-manager";
       inputs = {
@@ -104,6 +108,14 @@
         crane.follows = "crane";
         fenix.follows = "fenix";
         helper.follows = "nix-template";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+    criscelo = {
+      url = "github:m-lima/criscelo";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        flake-utils.follows = "flake-utils";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
@@ -215,15 +227,6 @@
         gomod2nix.follows = "gomod2nix";
       };
     };
-    criscelo = {
-      url = "git+ssh://git@github.com/m-lima/criscelo";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-utils.follows = "flake-utils";
-        treefmt-nix.follows = "treefmt-nix";
-      };
-    };
-
   };
 
   outputs =
@@ -243,6 +246,7 @@
       ...
     }@inputs:
     let
+      secrets = import inputs.nix-secrets;
       util = import ./util {
         inherit (nixpkgs) lib;
         flake = self;
@@ -250,6 +254,10 @@
       hosts = import ./hosts;
       specialArgs = {
         inherit inputs util;
+        secrets = {
+          type = secrets.lib.mkType nixpkgs.lib;
+        }
+        // secrets.output;
         rootDir = ./.;
         pkgs-unstable = nixpkgs-unstable;
       };
@@ -269,7 +277,7 @@
               ./profiles/nixos
             ]
             ++ [
-              ./secrets/ragenix.nix
+              secrets.module
               agenix.nixosModules.default
               agenix-rekey.nixosModules.default
               disko.nixosModules.disko
@@ -294,7 +302,7 @@
               ./profiles/darwin
             ]
             ++ [
-              ./secrets/ragenix.nix
+              secrets.module
               agenix.darwinModules.default
               agenix-rekey.darwinModules.default
               home-manager.darwinModules.home-manager

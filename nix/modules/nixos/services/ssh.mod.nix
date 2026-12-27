@@ -4,23 +4,25 @@ path:
   config,
   options,
   util,
+  secrets,
   ...
 }:
 let
   cfg = util.getOptions path config;
   xdg = util.xdg config;
+  sshSecrets = secrets.age.ssh;
   home = config.celo.modules.core.home;
   user = config.celo.modules.core.user;
   userGroup = config.users.users.${user.userName}.group;
-  secret = config.celo.host.id;
   impermanence = config.celo.modules.core.impermanence;
   hasTotp = builtins.isPath cfg.totp;
 in
 {
   options = util.mkPath path {
     ports = options.services.openssh.ports;
+
     totp = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
+      type = lib.types.nullOr secrets.type;
       default = null;
       description = ''
         Agenix encrypted file for the TOTP configuration.
@@ -32,6 +34,7 @@ in
         * Disable reuse
       '';
     };
+
     sshguard = lib.mkEnableOption "SSH guard" // {
       default = true;
     };
@@ -74,20 +77,24 @@ in
       tmpfiles.rules = [ "d ${user.homeDirectory}/.ssh 0755 ${user.userName} ${userGroup}" ];
     };
 
-    age.secrets = {
-      ${util.mkSecretPath path secret} = lib.mkIf home.enable {
-        group = userGroup;
-      };
-      ${util.mkSecretPath path "hosts"} = lib.mkIf home.enable {
-        group = userGroup;
-      };
-      ${util.mkSecretPath path "totp"} = lib.mkIf hasTotp {
-        rekeyFile = cfg.totp;
-        owner = user.userName;
-        group = userGroup;
-        path = "${user.homeDirectory}/.google_authenticator";
-        symlink = false;
-      };
-    };
+    age.secrets = lib.mkMerge [
+      (lib.mkIf home.enable {
+        ${sshSecrets.id.${user.userName}.ed25519.${config.celo.host.id}.name} = {
+          group = userGroup;
+        };
+        ${sshSecrets.hosts.name} = {
+          group = userGroup;
+        };
+      })
+      (lib.mkIf hasTotp {
+        ${cfg.totp.name} = hasTotp {
+          file = cfg.totp.path;
+          owner = user.userName;
+          group = userGroup;
+          path = "${user.homeDirectory}/.google_authenticator";
+          symlink = false;
+        };
+      })
+    ];
   };
 }

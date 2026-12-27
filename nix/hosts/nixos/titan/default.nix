@@ -1,6 +1,6 @@
 {
   config,
-  util,
+  secrets,
   ...
 }:
 {
@@ -77,8 +77,8 @@
           enable = true;
           extraKeys = [
             {
-              private = ./_secrets/services/ssh/cog_id_ed25519.age;
-              public = ./_secrets/services/ssh/cog_id_ed25519.pub;
+              private = secrets.age.ssh.id.cog.ed25519.titan;
+              public = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKGZ3joy/beFd1EfwJNFaY2gIaV2BCjaZako6ebXIsf4";
             }
           ];
           extraHosts = {
