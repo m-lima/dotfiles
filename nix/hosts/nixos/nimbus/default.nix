@@ -1,5 +1,6 @@
 {
   config,
+  secrets,
   ...
 }:
 {
@@ -98,7 +99,7 @@
         ssh = {
           enable = true;
           ports = config.ragenix.decrypt ./_secrets/services/ssh/ports.rage;
-          totp = ./_secrets/services/ssh/totp.age;
+          totp = secrets.age.ssh.totp.nimbus;
         };
       };
       programs = {
