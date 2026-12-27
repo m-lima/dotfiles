@@ -5,6 +5,7 @@ path:
   util,
   pkgs,
   rootDir,
+  secrets,
   ...
 }:
 let
@@ -16,18 +17,14 @@ in
   options = util.mkOptions path {
     overrides = lib.mkOption {
       type = lib.types.attrsOf (
-        lib.types.either (lib.types.coercedTo lib.types.singleLineStr (
-          x: ./_secrets + ("/" + x)
-        ) lib.types.path) (lib.types.attrsOf (lib.types.attrsOf lib.types.str))
+        lib.types.either secrets.type (lib.types.attrsOf (lib.types.attrsOf lib.types.str))
       );
       description = ''
         Override a location gitconfig.
         If an attribute set is passed, the entries will become a literal configuration file.
-        If a path is passed, it is interpreted as an agenix secret.
-        If a string is passed, it is also interpreted as a secret, but whose source is relative to the git/_secrets location'';
+        If a path is passed, it is interpreted as an agenix secret.'';
       example = {
-        "~/secret" = ./override.age;
-        "~/relative/secret" = "override.age";
+        "~/secret" = secrets.git.foo;
         "~/literal" = {
           user = {
             email = "other@email";
@@ -57,7 +54,7 @@ in
               ${parseOptions value}
             '';
             parseSections = mapAttrsToLines parseSection;
-            filterLiteral = lib.filterAttrs (_: builtins.isAttrs);
+            filterLiteral = lib.filterAttrs (_: v: !secrets.isSecret v);
             intoXdgEntry = key: value: {
               name = "${toConfigFile key}";
               value = {
@@ -72,10 +69,10 @@ in
                 [includeIf "gitdir:${ensureTrailingSlash key}"]
                 	path = ''
               + (
-                if builtins.isAttrs value then
-                  "${util.xdgAbs config "configHome"}/${toConfigFile key}"
+                if secrets.isSecret value then
+                  "${config.age.secrets.${value.name}.path}"
                 else
-                  "${config.age.secrets.${util.mkSecretPath path (md5 key)}.path}"
+                  "${(util.xdg config).abs "configHome"}/${toConfigFile key}"
               );
             includeOverrides = mapAttrsToLines intoInclude;
           in
@@ -102,11 +99,11 @@ in
       };
 
       age.secrets = lib.mapAttrs' (key: value: {
-        name = util.mkSecretPath path (md5 key);
+        name = value.name;
         value = {
-          rekeyFile = value;
+          file = value.path;
           owner = userName;
         };
-      }) (lib.filterAttrs (_: builtins.isPath) cfg.overrides);
+      }) (lib.filterAttrs (_: secrets.isSecret) cfg.overrides);
     };
 }

@@ -256,6 +256,7 @@
         inherit inputs util;
         secrets = {
           type = secrets.lib.mkType nixpkgs.lib;
+          isSecret = secrets.lib.isSecret;
         }
         // secrets.output;
         rootDir = ./.;

@@ -45,7 +45,7 @@
 
         git = {
           overrides = {
-            "~/code/cog" = "cog.age";
+            "~/code/cog" = secrets.age.git.config.cog;
           };
         };
 
