@@ -92,7 +92,7 @@
             "cog.github.com" = {
               HostName = "github.com";
               User = "git";
-              IdentityFile = "~/.ssh/cog_id_ed25519";
+              IdentityFile = "~/.ssh/ssh_id_cog_ed25519";
               IdentitiesOnly = true;
             };
             "titan titant titanl" = {
