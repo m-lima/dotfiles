@@ -15,7 +15,7 @@ let
   user = config.celo.modules.core.user;
   userGroup = config.users.users.${user.userName}.group;
   impermanence = config.celo.modules.core.impermanence;
-  hasTotp = builtins.isPath cfg.totp;
+  hasTotp = !builtins.isNull cfg.totp;
 in
 {
   options = util.mkPath path {
@@ -87,7 +87,7 @@ in
         };
       })
       (lib.mkIf hasTotp {
-        ${cfg.totp.name} = hasTotp {
+        ${cfg.totp.name} = {
           file = cfg.totp.path;
           owner = user.userName;
           group = userGroup;
