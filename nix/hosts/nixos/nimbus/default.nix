@@ -24,7 +24,6 @@
         };
         dropbear = {
           enable = true;
-          hostKey = ./_secrets/core/dropbear/hostKey.age;
           port = config.ragenix.decrypt ./_secrets/core/dropbear/port.rage;
         };
         impermanence = {

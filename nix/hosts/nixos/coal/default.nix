@@ -24,8 +24,7 @@
         };
         dropbear = {
           enable = true;
-          hostKey = ./_secrets/core/dropbear/hostKey.age;
-          tailscale = ./_secrets/core/dropbear/tailscale.age;
+          tailscale = secrets.age.dropbear.tailscale.coal;
         };
         system = {
           timeZone = "Europe/Amsterdam";
