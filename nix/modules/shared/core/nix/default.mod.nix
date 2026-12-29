@@ -4,6 +4,7 @@ path:
   config,
   util,
   rootDir,
+  secrets,
   ...
 }:
 let
@@ -34,7 +35,7 @@ in
           "nix-command"
           "flakes"
         ];
-        access-tokens = config.ragenix.decrypt ./_secrets/access_tokens.rage;
+        access-tokens = config.ragenix.decrypt secrets.rage.git.accessToken;
 
         # Add cache
         substituters = [ "https://${cache}?priority=50" ];
