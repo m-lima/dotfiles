@@ -9,7 +9,7 @@ path:
 }:
 let
   cfg = util.getOptions path config;
-  cache = config.ragenix.decrypt ./_secrets/cache.rage;
+  cache = config.ragenix.decrypt secrets.rage.nix.cache;
 in
 {
   options = util.mkOptions path { description = "home manager"; };
@@ -35,7 +35,7 @@ in
           "nix-command"
           "flakes"
         ];
-        access-tokens = config.ragenix.decrypt secrets.rage.git.accessToken;
+        access-tokens = config.ragenix.decrypt secrets.rage.nix.accessToken;
 
         # Add cache
         substituters = [ "https://${cache}?priority=50" ];
