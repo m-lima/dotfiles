@@ -4,6 +4,7 @@ path:
   config,
   util,
   pkgs,
+  secrets,
   ...
 }:
 let
@@ -20,6 +21,15 @@ in
 
     latest = lib.mkEnableOption "bleeding edge kernel" // {
       default = true;
+    };
+
+    password = lib.mkOption {
+      type = secrets.type;
+      description = ''
+        Age encrypted hashedpassword file.
+        Generate with `mkpasswd -s | agenix -e <path>`
+      '';
+      default = secrets.age.password.root.${host};
     };
   };
 
@@ -62,8 +72,8 @@ in
     environment.enableAllTerminfo = true;
 
     age.secrets = {
-      ${util.mkSecretPath path host} = {
-        rekeyFile = ./_secrets/${host}/password.age;
+      ${cfg.password.name} = {
+        file = cfg.password.path;
       };
     };
 
@@ -71,7 +81,7 @@ in
       mutableUsers = false;
       users = {
         root = {
-          hashedPasswordFile = config.age.secrets.${util.mkSecretPath path host}.path;
+          hashedPasswordFile = config.age.secrets.${cfg.password.name}.path;
         };
       };
     };

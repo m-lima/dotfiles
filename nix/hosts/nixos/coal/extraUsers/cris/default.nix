@@ -5,6 +5,7 @@ user:
   util,
   pkgs,
   inputs,
+  secrets,
   ...
 }:
 let
@@ -12,21 +13,18 @@ let
   home = "/home/${user}";
   xdg = value: config.home-manager.users.${user}.xdg.${value};
   xdgRel = value: lib.removePrefix "${home}/" (xdg value);
-  secret = {
-    user.password = "${user}.user.password";
-  };
 in
 {
   age.secrets = {
-    ${secret.user.password} = {
-      rekeyFile = ./_secrets/user/password.age;
+    ${secrets.age.password.cris.coal.name} = {
+      file = secrets.age.password.cris.coal.path;
     };
   };
 
   users.users.${user} = {
     inherit home;
     isNormalUser = true;
-    hashedPasswordFile = config.age.secrets.${secret.user.password}.path;
+    hashedPasswordFile = config.age.secrets.${secrets.age.password.cris.coal.name}.path;
   };
 
   home-manager = util.given.userHome config user {
