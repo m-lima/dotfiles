@@ -55,8 +55,8 @@
         };
         wifi = {
           enable = true;
-          networks = config.ragenix.decrypt ./_secrets/hardware/wifi/networks.rage;
-          secretsFile = ./_secrets/hardware/wifi/config.age;
+          networks = config.ragenix.decrypt secrets.rage.wifi.networks.coal;
+          secretsFile = secrets.age.wifi.config.coal;
         };
       };
       servers = {

@@ -8,7 +8,7 @@ path:
 }:
 let
   cfg = util.getOptions path config;
-  secretsFile = config.age.secrets."hardware.wifi.config".path;
+  secretsFile = config.age.secrets.${config.celo.modules.hardware.wifi.secretsFile.name}.path;
   wpaConf = pkgs.runCommand "wpa_initrd.conf" { } ''
     sed '/ctrl_interface_group=/d' ${config.environment.etc."wpa_supplicant/nixos.conf".source} > $out
   '';

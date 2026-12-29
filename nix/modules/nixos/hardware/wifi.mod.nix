@@ -4,6 +4,7 @@ path:
   options,
   config,
   util,
+  secrets,
   ...
 }:
 let
@@ -17,30 +18,25 @@ in
 
     secretsFile = lib.mkOption {
       description = "Path to age encrypted file with network secrets";
-      type = lib.types.path;
+      type = secrets.type;
     };
   };
 
-  config =
-    let
-      secretName = util.mkSecretPath path "config";
-      secretsFile = config.age.secrets.${secretName}.path;
-    in
-    lib.mkIf cfg.enable {
-      age.secrets = {
-        ${secretName} = {
-          rekeyFile = cfg.secretsFile;
-          path = "/etc/wpa_supplicant/secrets.env";
-          owner = "wpa_supplicant";
-          symlink = false;
-        };
-      };
-
-      networking.wireless = {
-        inherit secretsFile;
-        inherit (cfg) networks;
-        enable = true;
-        userControlled = true;
+  config = lib.mkIf cfg.enable {
+    age.secrets = {
+      ${cfg.secretsFile.name} = {
+        file = cfg.secretsFile.path;
+        path = "/etc/wpa_supplicant/secrets.env";
+        owner = "wpa_supplicant";
+        symlink = false;
       };
     };
+
+    networking.wireless = {
+      inherit (cfg) networks;
+      secretsFile = config.age.secrets.${cfg.secretsFile.name}.path;
+      enable = true;
+      userControlled = true;
+    };
+  };
 }
