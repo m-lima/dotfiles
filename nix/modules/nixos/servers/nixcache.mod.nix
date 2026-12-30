@@ -4,12 +4,14 @@ path:
   config,
   util,
   pkgs,
+  secrets,
   ...
 }:
 let
   cfg = util.getOptions path config;
   nginx = util.nginx path config;
-  key = "cache-key";
+  host = config.celo.host.id;
+  secret = secrets.age.nix.cacheKey.${host};
 in
 {
   imports = nginx.server {
@@ -25,8 +27,8 @@ in
 
   config = lib.mkIf cfg.enable {
     age.secrets = {
-      ${util.mkSecretPath path key} = {
-        rekeyFile = ./_secrets/${key}.age;
+      ${secret.name} = {
+        file = secret.path;
       };
     };
 
@@ -38,7 +40,7 @@ in
     services.nix-serve = {
       enable = true;
       package = pkgs.nix-serve-ng;
-      secretKeyFile = config.age.secrets.${util.mkSecretPath path key}.path;
+      secretKeyFile = config.age.secrets.${secret.name}.path;
     };
   };
 }
