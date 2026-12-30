@@ -64,14 +64,14 @@
         nixcache.enable = true;
         passer = {
           enable = true;
-          extraDomains = config.ragenix.decrypt ./_secrets/servers/passer/domains.rage;
+          extraDomains = config.ragenix.decrypt secrets.rage.passer.extraDomains.nimbus;
         };
         rando.enable = true;
         skull.enable = true;
         static.enable = true;
         criscelo = {
           enable = true;
-          domain = config.ragenix.decrypt ./_secrets/servers/criscelo/domain.rage;
+          domain = config.ragenix.decrypt secrets.rage.criscelo.domain.nimbus;
         };
       };
       services = {
