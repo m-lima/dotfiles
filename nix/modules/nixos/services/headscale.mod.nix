@@ -4,6 +4,7 @@ path:
   config,
   pkgs,
   util,
+  secrets,
   ...
 }:
 let
@@ -41,7 +42,7 @@ in
       ];
     };
     dns = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
+      type = lib.types.nullOr secrets.type;
       description = "Path to agenix encrypted extra DNS records";
       default = null;
     };
@@ -59,9 +60,9 @@ in
       }
     ];
 
-    age.secrets = lib.mkIf (builtins.isPath cfg.dns) {
-      ${dnsSecret} = {
-        rekeyFile = cfg.dns;
+    age.secrets = lib.mkIf (secrets.isSecret cfg.dns) {
+      ${cfg.dns.name} = {
+        file = cfg.dns.path;
         owner = "headscale";
       };
     };

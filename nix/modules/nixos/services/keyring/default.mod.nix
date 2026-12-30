@@ -4,6 +4,7 @@ path:
   config,
   util,
   pkgs,
+  secrets,
   ...
 }:
 let
@@ -11,6 +12,7 @@ let
   xdg = util.xdg config;
   host = config.celo.host.id;
   user = config.celo.modules.core.user;
+  secret = secrets.keyring.password.${host};
   kdeCfg = config.celo.modules.programs.ui.kde;
 in
 {
@@ -44,8 +46,8 @@ in
     };
 
     age.secrets = {
-      ${util.mkSecretPath path "password"} = {
-        rekeyFile = ./_secrets/${host}/password.age;
+      ${secret.name} = {
+        file = secret.path;
         owner = user.userName;
         group = config.users.users.${user.userName}.group;
       };
@@ -58,7 +60,7 @@ in
           + lib.optionalString (cfg.components != [ ]) (
             " --components=" + builtins.concatStringsSep "," cfg.components
           )
-          + " < ${config.age.secrets.${util.mkSecretPath path "password"}.path}"
+          + " < ${config.age.secrets.${secret.name}.path}"
         );
       in
       {

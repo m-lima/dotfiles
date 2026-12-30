@@ -16,7 +16,6 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    flake-compat.url = "github:edolstra/flake-compat";
     flake-parts.url = "github:hercules-ci/flake-parts";
     gomod2nix = {
       url = "github:nix-community/gomod2nix";
@@ -31,16 +30,6 @@
       url = "github:ryantm/agenix";
       inputs = {
         nixpkgs.follows = "nixpkgs";
-      };
-    };
-    agenix-rekey = {
-      url = "github:oddlama/agenix-rekey";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        flake-compat.follows = "flake-compat";
-        flake-parts.follows = "flake-parts";
-        treefmt-nix.follows = "treefmt-nix";
-        pre-commit-hooks.inputs.flake-compat.follows = "flake-compat";
       };
     };
     disko = {
@@ -236,7 +225,6 @@
       nixpkgs-unstable,
       nix-darwin,
       agenix,
-      agenix-rekey,
       disko,
       flake-utils,
       home-manager,
@@ -281,7 +269,6 @@
             ++ [
               nix-secrets.module
               agenix.nixosModules.default
-              agenix-rekey.nixosModules.default
               disko.nixosModules.disko
               home-manager.nixosModules.home-manager
               impermanence.nixosModules.impermanence
@@ -306,7 +293,6 @@
             ++ [
               nix-secrets.module
               agenix.darwinModules.default
-              agenix-rekey.darwinModules.default
               home-manager.darwinModules.home-manager
             ];
         };
@@ -314,11 +300,6 @@
     {
       nixosConfigurations = builtins.mapAttrs nixosHost (hosts.for "nixos");
       darwinConfigurations = builtins.mapAttrs darwinHost (hosts.for "darwin");
-
-      agenix-rekey = agenix-rekey.configure {
-        userFlake = self;
-        nixosConfigurations = self.nixosConfigurations // self.darwinConfigurations;
-      };
     }
     // flake-utils.lib.eachDefaultSystem (
       system:
