@@ -11,7 +11,7 @@ path:
 let
   cfg = util.getOptions path config;
   cfgCloud = config.celo.modules.servers.cloud;
-  secret = util.mkSecretPath path;
+  secret = secrets.age.grafo;
   nginx = util.nginx path config;
   socket = "/run/grafana/socket";
   influxdbSocket = "/run/influxdb/socket";
@@ -26,7 +26,7 @@ in
         {
           enable = true;
           autoLogin = true;
-          whitelist = secrets.age.grafo.users;
+          whitelist = secret.users;
         };
     extras = [
       (nginx.extras.proxy {
@@ -76,16 +76,16 @@ in
     };
 
     age.secrets = {
-      ${secret "adminEmail"} = {
-        rekeyFile = ./_secrets/adminEmail.age;
+      ${secret.adminEmail.name} = {
+        file = secret.adminEmail.path;
         owner = "grafana";
         group = "grafana";
       };
-      ${secret "cloudToken"} = lib.mkIf cfg.scrapers.cloud {
-        rekeyFile = ./_secrets/cloudToken.age;
+      ${secret.cloudToken.name} = lib.mkIf cfg.scrapers.cloud {
+        file = secret.cloudToken.path;
       };
-      ${secret "grafanaKey"} = {
-        rekeyFile = ./_secrets/grafanaKey.age;
+      ${secret.grafanaKey.name} = {
+        file = secret.grafanaKey.path;
         owner = "grafana";
         group = "grafana";
       };
@@ -104,8 +104,8 @@ in
           dashboards.default_home_dashboard_path = "/etc/grafana-dashboards/overview.json";
 
           security = {
-            admin_email = "$__file{${config.age.secrets.${secret "adminEmail"}.path}}";
-            secret_key = "$__file{${config.age.secrets.${secret "grafanaKey"}.path}}";
+            admin_email = "$__file{${config.age.secrets.${secret.adminEmail.name}.path}}";
+            secret_key = "$__file{${config.age.secrets.${secret.grafanaKey.name}.path}}";
           };
 
           users = {
@@ -189,7 +189,9 @@ in
       telegraf = {
         enable = true;
 
-        environmentFiles = lib.mkIf cfg.scrapers.cloud [ config.age.secrets.${secret "cloudToken"}.path ];
+        environmentFiles = lib.mkIf cfg.scrapers.cloud [
+          config.age.secrets.${secret.cloudToken.name}.path
+        ];
 
         extraConfig = {
           outputs = {
@@ -501,7 +503,7 @@ in
         };
 
         nextcloud-setup = lib.mkIf cfg.scrapers.cloud {
-          serviceConfig.EnvironmentFile = lib.mkAfter [ config.age.secrets.${secret "cloudToken"}.path ];
+          serviceConfig.EnvironmentFile = lib.mkAfter [ config.age.secrets.${secret.cloudToken.name}.path ];
           postStart = lib.mkAfter ''
             nextcloud-occ config:app:set serverinfo token --value="$TELEGRAF_TOKEN"
           '';
