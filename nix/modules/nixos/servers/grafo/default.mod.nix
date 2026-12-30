@@ -5,6 +5,7 @@ path:
   options,
   util,
   pkgs,
+  secrets,
   ...
 }:
 let
@@ -25,7 +26,7 @@ in
         {
           enable = true;
           autoLogin = true;
-          whitelist = ./_secrets/users.age;
+          whitelist = secrets.age.grafo.users;
         };
     extras = [
       (nginx.extras.proxy {

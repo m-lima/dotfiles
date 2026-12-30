@@ -5,6 +5,7 @@ path:
   util,
   pkgs,
   inputs,
+  secrets,
   ...
 }:
 let
@@ -12,27 +13,25 @@ let
   cfgNgx = config.celo.modules.servers.nginx;
   cfgSysNgx = config.services.nginx;
   endgame = inputs.endgame.module.${pkgs.stdenv.hostPlatform.system};
-  secretKey = util.mkSecretPath path "key";
-  secretClientId = util.mkSecretPath path "clientId";
-  secretClientSecret = util.mkSecretPath path "clientSecret";
+  host = config.celo.host.id;
 in
 {
   options = util.mkOptions path {
     key = lib.mkOption {
-      type = lib.types.either lib.types.path lib.types.singleLineStr;
+      type = lib.types.either secrets.type lib.types.singleLineStr;
       description = "Key to use for endgame encryption (cookie & state)";
     };
 
     clientId = lib.mkOption {
-      type = lib.types.either lib.types.path lib.types.singleLineStr;
+      type = lib.types.either secrets.type lib.types.singleLineStr;
       description = "OIDC client ID";
-      default = ./_secrets/client_id.age;
+      default = secrets.age.endgame.clientId.${host};
     };
 
     clientSecret = lib.mkOption {
-      type = lib.types.either lib.types.path lib.types.singleLineStr;
+      type = lib.types.either secrets.type lib.types.singleLineStr;
       description = "OIDC client secret";
-      default = ./_secrets/client_secret.age;
+      default = secrets.age.endgame.clientSecret.${host};
     };
 
     discoveryUrl = lib.mkOption {
@@ -66,38 +65,47 @@ in
       }
     ];
 
-    age.secrets = {
-      ${secretKey} = lib.mkIf (builtins.isPath cfg.key) {
-        rekeyFile = cfg.key;
-        owner = cfgSysNgx.user;
-        group = cfgSysNgx.group;
-      };
-      ${secretClientId} = lib.mkIf (builtins.isPath cfg.clientId) {
-        rekeyFile = cfg.clientId;
-        owner = cfgSysNgx.user;
-        group = cfgSysNgx.group;
-      };
-      ${secretClientSecret} = lib.mkIf (builtins.isPath cfg.clientSecret) {
-        rekeyFile = cfg.clientSecret;
-        owner = cfgSysNgx.user;
-        group = cfgSysNgx.group;
-      };
-    };
+    age.secrets = lib.mkMerge [
+      (lib.mkIf (secrets.isSecret cfg.key) {
+        ${cfg.key.name} = {
+          file = cfg.key.path;
+          owner = cfgSysNgx.user;
+          group = cfgSysNgx.group;
+        };
+      })
+      (lib.mkIf (secrets.isSecret cfg.clientId) {
+        ${cfg.clientId.name} = {
+          file = cfg.clientId.path;
+          owner = cfgSysNgx.user;
+          group = cfgSysNgx.group;
+        };
+      })
+      (lib.mkIf (secrets.isSecret cfg.clientSecret) {
+        ${cfg.clientSecret.name} = {
+          file = cfg.clientSecret.path;
+          owner = cfgSysNgx.user;
+          group = cfgSysNgx.group;
+        };
+      })
+    ];
 
     services.nginx = {
       commonHttpConfig = lib.mkAfter ''
         endgame_key ${
-          if builtins.isPath cfg.key then "file ${config.age.secrets.${secretKey}.path}" else "raw ${cfg.key}"
+          if secrets.isSecret cfg.key then
+            "file ${config.age.secrets.${cfg.key.name}.path}"
+          else
+            "raw ${cfg.key}"
         };
         endgame_client_id ${
-          if builtins.isPath cfg.clientId then
-            "file ${config.age.secrets.${secretClientId}.path}"
+          if secrets.isSecret cfg.clientId then
+            "file ${config.age.secrets.${cfg.clientId.name}.path}"
           else
             "raw ${cfg.clientId}"
         };
         endgame_client_secret ${
-          if builtins.isPath cfg.clientSecret then
-            "file ${config.age.secrets.${secretClientSecret}.path}"
+          if secrets.isSecret cfg.clientSecret then
+            "file ${config.age.secrets.${cfg.clientSecret.name}.path}"
           else
             "raw ${cfg.clientSecret}"
         };

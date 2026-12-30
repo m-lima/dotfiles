@@ -55,7 +55,7 @@
         };
         endgame = {
           enable = true;
-          key = ./_secrets/servers/endgame/key.age;
+          key = secrets.age.endgame.key.nimbus;
         };
         cloud.enable = true;
         elo.enable = true;
