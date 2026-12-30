@@ -24,7 +24,7 @@
         };
         dropbear = {
           enable = true;
-          port = config.ragenix.decrypt ./_secrets/core/dropbear/port.rage;
+          port = config.ragenix.decrypt secrets.rage.dropbear.port.nimbus;
         };
         impermanence = {
           retain.user.directories = [
@@ -93,11 +93,11 @@
         };
         rustdesk = {
           enable = true;
-          host = config.ragenix.decrypt ./_secrets/services/rustdesk/host.rage;
+          host = config.ragenix.decrypt secrets.rage.rustdesk.host.nimbus;
         };
         ssh = {
           enable = true;
-          ports = config.ragenix.decrypt ./_secrets/services/ssh/ports.rage;
+          ports = config.ragenix.decrypt secrets.rage.ssh.ports.nimbus;
           totp = secrets.age.ssh.totp.nimbus;
         };
       };
