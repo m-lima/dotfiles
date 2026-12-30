@@ -246,19 +246,20 @@
       ...
     }@inputs:
     let
-      secrets = import inputs.nix-secrets;
+      nix-secrets = import inputs.nix-secrets;
+      secrets = {
+        inherit (nix-secrets.lib) isSecret;
+        type = nix-secrets.lib.mkType nixpkgs.lib;
+      }
+      // nix-secrets.output;
       util = import ./util {
         inherit (nixpkgs) lib;
+        inherit secrets;
         flake = self;
       };
       hosts = import ./hosts;
       specialArgs = {
-        inherit inputs util;
-        secrets = {
-          type = secrets.lib.mkType nixpkgs.lib;
-          isSecret = secrets.lib.isSecret;
-        }
-        // secrets.output;
+        inherit inputs util secrets;
         rootDir = ./.;
         pkgs-unstable = nixpkgs-unstable;
       };
@@ -278,7 +279,7 @@
               ./profiles/nixos
             ]
             ++ [
-              secrets.module
+              nix-secrets.module
               agenix.nixosModules.default
               agenix-rekey.nixosModules.default
               disko.nixosModules.disko
@@ -303,7 +304,7 @@
               ./profiles/darwin
             ]
             ++ [
-              secrets.module
+              nix-secrets.module
               agenix.darwinModules.default
               agenix-rekey.darwinModules.default
               home-manager.darwinModules.home-manager

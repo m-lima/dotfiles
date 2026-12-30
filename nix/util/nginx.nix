@@ -1,7 +1,7 @@
 {
   lib,
+  secrets,
   mkPath,
-  mkSecretPath,
   getOptions,
 }:
 path: config:
@@ -11,7 +11,7 @@ let
 
   isEndgameActive = option: option.enable != null && option.enable;
   mkEndgameExtraConfig =
-    option: name:
+    option:
     builtins.concatStringsSep "\n" [
       (lib.optionalString (option.enable != null) (
         if option.enable then "endgame on;" else "endgame off;"
@@ -20,32 +20,14 @@ let
         if option.autoLogin then "endgame_auto_login on;" else "endgame_auto_login off;"
       ))
       (lib.optionalString (option.whitelist != null)
-        "include ${config.age.secrets.${mkSecretName name}.path};"
+        "include ${config.age.secrets.${option.whitelist.name}.path};"
       )
     ];
   location = {
     isEndgameActive =
       name: (isEndgameActive cfg.endgame.locations.${name}) || (isEndgameActive cfg.endgame.root);
-    mkEndgameExtraConfig = name: mkEndgameExtraConfig cfg.endgame.locations.${name} name;
+    mkEndgameExtraConfig = name: mkEndgameExtraConfig cfg.endgame.locations.${name};
   };
-
-  mkSecretName =
-    name:
-    mkSecretPath path (
-      cfg.hostName
-      + "."
-      + (lib.stringAsChars (
-        c:
-        if c == " " then
-          "_"
-        else if c == "/" then
-          "-"
-        else if builtins.match "[a-zA-Z0-9~\.]" c != null then
-          c
-        else
-          "#"
-      ) name)
-    );
 
   baseServer =
     # Name of the server [string]
@@ -71,7 +53,7 @@ let
                 default = null;
               };
               whitelist = lib.mkOption {
-                type = lib.types.nullOr lib.types.path;
+                type = lib.types.nullOr secrets.type;
                 description = ''
                   An agenix encrypted file with the whitelist rules.
                   The format should be `endgame_whitelist user_a "user b" "user_c";`
@@ -161,38 +143,34 @@ let
               assertion = l.enable == true -> config.celo.modules.servers.endgame.enable;
               message = "Endgame needs to be enabled to serve a private location";
             }
-            {
-              assertion = l.whitelist != null -> lib.strings.hasSuffix ".age" l.whitelist;
-              message = "The endgame path must point to an agenix encrypted `.age` file";
-            }
           ]) ((builtins.attrValues cfg.endgame.locations) ++ [ cfg.endgame.root ])
         );
 
-        age.secrets = {
-          ${mkSecretName "root"} =
-            lib.mkIf (isEndgameActive cfg.endgame.root && cfg.endgame.root.whitelist != null)
-              {
-                rekeyFile = cfg.endgame.root.whitelist;
-                owner = "nginx";
-                group = "nginx";
-              };
-        }
-        // (builtins.listToAttrs (
-          map
-            (l: {
-              name = mkSecretName l;
-              value = {
-                rekeyFile = cfg.endgame.locations.${l}.whitelist;
-                owner = "nginx";
-                group = "nginx";
-              };
-            })
-            (
-              builtins.filter (l: location.isEndgameActive l && cfg.endgame.locations.${l}.whitelist != null) (
-                builtins.attrNames cfg.endgame.locations
+        age.secrets = lib.mkMerge [
+          (lib.mkIf (isEndgameActive cfg.endgame.root && cfg.endgame.root.whitelist != null) {
+            ${cfg.endgame.root.whitelist.name} = {
+              file = cfg.endgame.root.whitelist.path;
+              owner = "nginx";
+              group = "nginx";
+            };
+          })
+          (builtins.listToAttrs (
+            map
+              (l: {
+                name = cfg.endgame.locations.${l}.whitelist.name;
+                value = {
+                  file = cfg.endgame.locations.${l}.whitelist.path;
+                  owner = "nginx";
+                  group = "nginx";
+                };
+              })
+              (
+                builtins.filter (l: location.isEndgameActive l && cfg.endgame.locations.${l}.whitelist != null) (
+                  builtins.attrNames cfg.endgame.locations
+                )
               )
-            )
-        ));
+          ))
+        ];
 
         services.nginx = lib.mkIf (cfg.hostName != null) {
           virtualHosts = lib.mergeAttrsList (
@@ -217,7 +195,7 @@ let
                 ) locations;
                 extraConfig = lib.mkAfter (
                   "try_files /nonexistent =444;"
-                  + (mkEndgameExtraConfig cfg.endgame.root "root")
+                  + (mkEndgameExtraConfig cfg.endgame.root)
                   + (if builtins.isFunction extraConfig then extraConfig d else extraConfig)
                 );
               };

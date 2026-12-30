@@ -5,6 +5,7 @@ path:
   util,
   pkgs,
   inputs,
+  secrets,
   ...
 }:
 let
@@ -14,7 +15,7 @@ let
   skull = inputs.skull.packages.${pkgs.stdenv.hostPlatform.system};
   user = "skull";
   group = user;
-  secret = util.mkSecretPath path;
+  secret = secrets.age.skull.users.nimbus;
 in
 {
   imports = nginx.server {
@@ -77,8 +78,8 @@ in
     };
 
     age.secrets = {
-      ${secret "users"} = {
-        rekeyFile = ./_secrets/users.age;
+      ${secret.name} = {
+        file = secret.path;
         owner = user;
         group = user;
       };
@@ -96,7 +97,7 @@ in
           ExecStart = builtins.concatStringsSep " " [
             "${skull.server}/bin/skull-server"
             "--socket ${toString cfg.socket}"
-            "--users ${config.age.secrets.${secret "users"}.path}"
+            "--users ${config.age.secrets.${secret.name}.path}"
             "--create"
             "-vv"
             "${cfg.home}"

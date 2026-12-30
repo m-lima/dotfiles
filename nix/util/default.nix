@@ -1,4 +1,8 @@
-{ lib, flake }:
+{
+  lib,
+  secrets,
+  flake,
+}:
 let
   mkPath = path: base: lib.setAttrByPath path base;
 
@@ -101,8 +105,8 @@ in
   nginx = import ./nginx.nix {
     inherit
       lib
+      secrets
       mkPath
-      mkSecretPath
       getOptions
       ;
   };

@@ -3,6 +3,7 @@ path:
   lib,
   config,
   util,
+  secrets,
   ...
 }:
 let
@@ -26,7 +27,7 @@ in
         endgame = {
           enable = true;
           autoLogin = true;
-          whitelist = ./_secrets/users.age;
+          whitelist = secrets.age.nginx.static.users;
         };
       };
     });
