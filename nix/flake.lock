@@ -494,11 +494,11 @@
     "nix-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1798629378,
-        "narHash": "sha256-em4TuCQ0PbO/DLdSsDV8knma4C+q9XJRrBpLW+Xp3lU=",
+        "lastModified": 1798629922,
+        "narHash": "sha256-tWClpVami1GlrMyCblqFBiPHC8ENepjvGx+VFd0N+as=",
         "owner": "m-lima",
         "repo": "nix-secrets",
-        "rev": "3b4f0716be74ac51d799ba3fd07b0f858b5938cf",
+        "rev": "311d61b015fffa3f7ac4d8a1f8a8112dacbefade",
         "type": "github"
       },
       "original": {

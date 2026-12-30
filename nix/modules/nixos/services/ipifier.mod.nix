@@ -5,22 +5,21 @@ path:
   util,
   pkgs,
   inputs,
+  secrets,
   ...
 }:
 let
   cfg = util.getOptions path config;
   ipifier = inputs.ipifier.packages.${pkgs.stdenv.hostPlatform.system}.noTimestamp;
-  secret = util.mkSecretPath path "config";
 in
 {
   options = util.mkOptions path {
     enable = lib.mkEnableOption "dynamic cloudflare updater";
 
     configuration = lib.mkOption {
-      type = lib.types.path;
+      type = secrets.type;
       description = "Path to the configuration file agenix encrypted";
-      example = "./options.json";
-      default = ./_secrets/config.age;
+      default = secrets.age.ipifier.config;
     };
 
     period = lib.mkOption {
@@ -38,8 +37,8 @@ in
 
   config = lib.mkIf cfg.enable {
     age.secrets = {
-      ${secret} = {
-        rekeyFile = cfg.configuration;
+      ${cfg.configuration.name} = {
+        file = cfg.configuration.path;
       };
     };
 
@@ -49,7 +48,7 @@ in
         serviceConfig = util.systemd.harden {
           Type = "oneshot";
 
-          LoadCredential = "CONFIG:${config.age.secrets.${secret}.path}";
+          LoadCredential = "CONFIG:${config.age.secrets.${cfg.configuration.name}.path}";
           RestrictAddressFamilies = "AF_INET";
           PrivateNetwork = false;
           IPAddressAllow = "any";
