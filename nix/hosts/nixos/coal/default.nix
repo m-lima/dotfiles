@@ -157,5 +157,5 @@
     };
   };
 
-  networking.firewall.allowedTCPPorts = config.ragenix.decrypt ./_secrets/core/networking/firewall.rage;
+  networking.firewall.allowedTCPPorts = config.ragenix.decrypt secrets.rage.network.firewall.coal;
 }
