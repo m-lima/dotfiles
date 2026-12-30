@@ -62,7 +62,7 @@
       servers = {
         nginx = {
           enable = true;
-          baseHost = config.ragenix.decrypt ./_secrets/servers/nginx/baseHost.rage;
+          baseHost = config.ragenix.decrypt secrets.rage.nginx.baseHost.coal;
           bindAddress = "100.64.0.4";
         };
         jelly = {

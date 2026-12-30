@@ -51,7 +51,7 @@
         nginx = {
           enable = true;
           tls = true;
-          baseHost = config.ragenix.decrypt ./_secrets/servers/nginx/baseHost.rage;
+          baseHost = config.ragenix.decrypt secrets.rage.nginx.baseHost.nimbus;
         };
         endgame = {
           enable = true;
