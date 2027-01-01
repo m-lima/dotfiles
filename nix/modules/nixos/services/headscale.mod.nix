@@ -12,7 +12,6 @@ let
   cfgNgx = config.celo.modules.servers.nginx;
   nginx = util.nginx path config;
   name = "vepeene";
-  dnsSecret = util.mkSecretPath path "dns";
 in
 {
   imports = nginx.server {
@@ -104,7 +103,7 @@ in
           override_local_dns = true;
           base_domain = "celo";
           nameservers.global = cfg.nameservers;
-          extra_records_path = lib.mkIf (builtins.isPath cfg.dns) config.age.secrets.${dnsSecret}.path;
+          extra_records_path = lib.mkIf (secrets.isSecret cfg.dns) config.age.secrets.${cfg.dns.name}.path;
         };
       };
     };

@@ -6,13 +6,6 @@
 let
   mkPath = path: base: lib.setAttrByPath path base;
 
-  mkSecretPath =
-    path: name:
-    let
-      cleanName = if lib.hasSuffix ".age" name then lib.strings.removeSuffix ".age" name else name;
-    in
-    builtins.concatStringsSep "." (builtins.tail (builtins.tail path)) + ".${cleanName}";
-
   mkOptions =
     path:
     {
@@ -86,7 +79,6 @@ in
 {
   inherit
     mkPath
-    mkSecretPath
     mkOptions
     mkOptionsEnable
     getOptions
